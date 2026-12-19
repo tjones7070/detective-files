@@ -47,6 +47,13 @@ body{transition:padding-right .32s cubic-bezier(.2,.8,.25,1)}
 .np-handle{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:30px;height:86px;border:none;border-radius:10px 0 0 10px;background:#5a3a22;
  color:#f3e3c3;font-size:20px;cursor:pointer;box-shadow:-4px 0 8px rgba(0,0,0,.25);display:none}
 .np-drawer.on .np-handle{display:block}
+.np-drawer{container-type:inline-size}
+.np-grip{position:absolute;left:0;top:0;bottom:0;width:16px;cursor:ew-resize;touch-action:none;z-index:4;border-radius:14px 0 0 14px}
+.np-grip:after{content:"";position:absolute;left:5px;top:calc(50% - 96px);width:6px;height:48px;border-radius:3px;background:radial-gradient(circle,#f3e3c3 1.4px,transparent 1.9px) 0 0/6px 8px;opacity:.65}
+.np-grip:hover:after,.np-drawer.resizing .np-grip:after{opacity:1}
+.np-drawer.resizing{transition:none}
+body.np-resizing{transition:none!important;user-select:none;-webkit-user-select:none}
+@container (max-width:350px){.np-stamp{display:none}.np-seg button{padding:4px 9px}.np-foot [data-p=prev],.np-foot [data-p=next],.np-wd{display:none}}
 .np-head{padding:12px 14px 4px 18px;display:flex;align-items:center;gap:10px;color:#f3e3c3}
 .np-title{flex:1;font-family:"Special Elite","Courier New",monospace;line-height:1.1}
 .np-title b{display:block;font-size:20px;letter-spacing:.08em}
@@ -139,6 +146,7 @@ body{transition:padding-right .32s cubic-bezier(.2,.8,.25,1)}
   dr.className = "np-drawer"; dr.setAttribute("aria-label", "Detective notepad"); dr.setAttribute("aria-hidden", "true");
   dr.innerHTML =
     '<button class="np-handle" type="button" aria-label="Close notepad">›</button>' +
+    '<div class="np-grip" title="Drag to resize" aria-hidden="true"></div>' +
     '<div class="np-head"><div class="np-title"><b>CASE NOTES</b><small>DETECTIVE\'S NOTEBOOK</small></div><span class="np-stamp">CONFIDENTIAL</span>' +
     '<button class="np-x" type="button" aria-label="Close notepad">✕</button></div>' +
     '<div class="np-pin"><span></span><button type="button">📌 Pin to notes</button></div>' +
@@ -153,12 +161,12 @@ body{transition:padding-right .32s cubic-bezier(.2,.8,.25,1)}
     '<button type="button" class="np-tb" data-t="undo" aria-label="Undo">↶</button>' +
     '</div></div>' +
     '<div class="np-book"><div class="np-spiral"></div><div class="np-page"><div class="np-pageno"></div>' +
-    '<input class="np-name" type="text" maxlength="40" spellcheck="false" placeholder="Name this page (optional)" aria-label="Page name">' +
+    '<input class="np-name" type="text" maxlength="40" spellcheck="false" placeholder="Page name (optional)" aria-label="Page name">' +
     '<textarea class="np-text" spellcheck="false" placeholder="Write your clues, suspects and theories here…"></textarea>' +
     '<canvas class="np-canvas"></canvas></div></div>' +
     '<div class="np-foot"><button type="button" class="np-tb" data-p="prev" aria-label="Previous page">◀</button>' +
     '<select class="np-pg" aria-label="Go to page"></select><button type="button" class="np-tb" data-p="next" aria-label="Next page">▶</button>' +
-    '<button type="button" class="np-tb" data-p="new">＋ Page</button><button type="button" class="np-tb" data-p="clear" aria-label="Erase this page">🗑️</button></div>' +
+    '<button type="button" class="np-tb" data-p="new">＋<span class="np-wd"> Page</span></button><button type="button" class="np-tb" data-p="clear" aria-label="Erase this page">🗑️</button></div>' +
     '<div class="np-toast"></div>';
 
   var q = function (s) { return dr.querySelector(s); };
@@ -297,7 +305,39 @@ body{transition:padding-right .32s cubic-bezier(.2,.8,.25,1)}
     cv.style.width = W + "px"; cv.style.height = H + "px";
     redraw();
   }
-  window.addEventListener("resize", function () { if (isOpen) resize(); });
+  window.addEventListener("resize", function () { if (userW) setW(userW); if (isOpen) resize(); });
+
+  /* ---------- drag to resize ---------- */
+  var WKEY = "dnp:width", userW = 0, grip = q(".np-grip"), dragId = null;
+  try { userW = +localStorage.getItem(WKEY) || 0; } catch (e) {}
+  function vw() { return document.documentElement.clientWidth || window.innerWidth; }
+  function setW(px) {
+    px = Math.round(Math.max(280, Math.min(px, vw() * 0.9, 760)));
+    document.documentElement.style.setProperty("--np-w", px + "px");
+    return px;
+  }
+  if (userW) setW(userW);
+  grip.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); dragId = e.pointerId;
+    try { grip.setPointerCapture(e.pointerId); } catch (x) {}
+    dr.classList.add("resizing"); document.body.classList.add("np-resizing");
+  });
+  grip.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== dragId) return;
+    userW = setW(vw() - e.clientX); resize();
+  });
+  function stopDrag(e) {
+    if (e.pointerId !== dragId) return;
+    dragId = null; dr.classList.remove("resizing"); document.body.classList.remove("np-resizing");
+    try { if (userW) localStorage.setItem(WKEY, String(userW)); } catch (x) {}
+  }
+  grip.addEventListener("pointerup", stopDrag);
+  grip.addEventListener("pointercancel", stopDrag);
+  grip.addEventListener("dblclick", function () {
+    userW = 0; document.documentElement.style.removeProperty("--np-w");
+    try { localStorage.removeItem(WKEY); } catch (x) {}
+    resize();
+  });
 
   function strokePath(s) {
     var p = s.p; if (!p.length) return;
