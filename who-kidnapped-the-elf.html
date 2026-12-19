@@ -138,7 +138,10 @@ table.log th{font-size:12px;text-transform:uppercase;color:#555}
 .modal .inner{background:#fff;max-width:760px;width:100%;border-radius:10px;padding:18px;position:relative}
 .modal .inner img{max-width:100%;display:block;margin:0 auto}
 .modal .close{position:absolute;top:8px;right:10px;background:var(--red);color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-size:18px}
-.modal h3{margin:0 40px 10px 0;font-family:"Courier New",monospace}
+.modal h3{margin:0 150px 10px 0;font-family:"Courier New",monospace}
+.modal .np-open-btn{position:absolute;top:7px;right:52px}
+@media(max-width:520px){.modal h3{margin-right:40px}.modal .np-open-btn{position:static;margin:0 0 10px}}
+@media(min-width:900px){body.np-open .modal{padding-right:calc(var(--np-w) + 16px)}}
 /* overlay */
 .overlay{position:fixed;inset:0;z-index:60;background:var(--kraft);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 .overlay.on{display:flex}
@@ -243,7 +246,8 @@ footer{text-align:center;padding:20px 0 40px;font-size:13px;color:#7a6a48}
 
 <footer class="noprint"><a href="./" style="color:#7a6a48">← All Detective Files</a> • Case #1225 • <button class="linklike" data-go="setup">Grown-up setup</button></footer>
 
-<div class="modal" id="modal"><div class="inner"><button class="close" id="mClose" aria-label="Close">✕</button><h3 id="mTitle"></h3><div id="mBody"></div></div></div>
+<script src="notepad.js" data-game="who-kidnapped-the-elf"></script>
+<div class="modal" id="modal"><div class="inner"><button class="close" id="mClose" aria-label="Close">✕</button><button class="np-open-btn" id="mNotes" type="button" data-notepad-from="#mTitle" aria-label="Take notes on this clue"><span id="mNotesIcon"></span>Notes</button><h3 id="mTitle"></h3><div id="mBody"></div></div></div>
 <div class="overlay" id="overlay"><div class="seal" id="ovSeal">1</div><h2 class="serif" id="ovTitle">Envelope Unlocked!</h2><p id="ovText" style="max-width:520px;font-size:18px"></p><button class="btn" id="ovBtn">Open it →</button></div>
 
 <script>
@@ -625,9 +629,10 @@ $("#saveSetup").onclick=()=>{
 };
 $("#copyLink").onclick=()=>{ const i=$("#shareLink"); i.select(); try{ navigator.clipboard.writeText(i.value).then(()=>$("#copyLink").textContent="Copied! ✓",()=>document.execCommand("copy")); }catch(err){ document.execCommand("copy"); $("#copyLink").textContent="Copied! ✓"; } };
 $("#resetGame").onclick=()=>{ const b=$("#resetGame"); if(!b.dataset.sure){ b.dataset.sure="1"; b.textContent="Tap again to reset progress"; setTimeout(()=>{delete b.dataset.sure; b.textContent="Reset game progress";},4000); return; }
-  delete b.dataset.sure; b.textContent="Reset game progress"; G=blank(); save(); renderAll(); $("#det1").value=""; $("#det2").value=""; $("#setupMsg").className="msg good"; $("#setupMsg").textContent="Game reset. Ready for new detectives!"; };
+  delete b.dataset.sure; b.textContent="Reset game progress"; G=blank(); save(); if(window.DetectiveNotepad) DetectiveNotepad.clear(); renderAll(); $("#det1").value=""; $("#det2").value=""; $("#setupMsg").className="msg good"; $("#setupMsg").textContent="Game reset. Ready for new detectives!"; };
 
 /* boot */
+if(window.DetectiveNotepad) $("#mNotesIcon").innerHTML=DetectiveNotepad.icon;
 renderAll();
 if(hm) { try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} }
 $("#det1").value=G.names[0]||""; $("#det2").value=G.names[1]||"";
