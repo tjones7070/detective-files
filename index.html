@@ -43,6 +43,7 @@ h2:after{content:"";flex:1;height:1px;background:rgba(255,210,122,.3)}
 .blurb{font-family:"Special Elite",monospace;font-size:15px;margin:0 0 14px;color:#2e2412;max-width:30ch}
 .meta{display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 128px)}
 .meta span{background:rgba(255,255,255,.55);border:1px solid rgba(91,61,18,.35);border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600}
+.meta .age{background:#1e1e1e;color:#ffd27a;border-color:#1e1e1e}
 .stamp{position:absolute;border:3px solid var(--red);color:var(--red);font:800 16px Inter;letter-spacing:.12em;padding:3px 10px;border-radius:5px;transform:rotate(-12deg);background:rgba(255,255,255,.15)}
 .photo{position:absolute;right:16px;bottom:18px;width:108px;background:#fff;padding:7px 7px 22px;box-shadow:0 4px 10px rgba(0,0,0,.3);transform:rotate(6deg)}
 .photo svg{display:block;width:100%;height:auto;background:#e3f2fd}
@@ -83,7 +84,7 @@ footer{text-align:center;padding:30px 20px 46px;color:#8f9bbd;font-family:"Speci
         <div class="num">NORTH POLE DETECTIVE BUREAU</div>
         <h3>Who Kidnapped <em>Snowflake?</em></h3>
         <p class="blurb">An elf vanished the night of the Candy Cane Ball. Six suspects. One smashed clock. A ransom note in green glitter glue.</p>
-        <div class="meta"><span>Ages 10–12</span><span>60–90 min</span><span>3 code locks</span><span>1–4 detectives</span></div>
+        <div class="meta"><span class="age">Ages 8–10</span><span>60–90 min</span><span>3 code locks</span><span>1–4 detectives</span></div>
         <span class="open">🔍 OPEN CASE FILE</span>
         <span class="stamp" style="right:18px;top:16px;font-size:14px">UNSOLVED</span>
         <div class="photo"><svg viewBox="0 0 100 100" aria-hidden="true">
@@ -92,16 +93,22 @@ footer{text-align:center;padding:30px 20px 46px;color:#8f9bbd;font-family:"Speci
       </div>
     </a>
 
-    <div class="case locked" aria-label="Classified case, coming soon">
-      <span class="tab">CASE #????</span><span class="back"></span><span class="papers"><i></i><i></i></span>
+    <a class="case" href="bellmere-affair.html" id="bellmereCase" aria-label="Open Case 1926: The Bellmere Affair">
+      <span class="tab">CASE #1926</span>
+      <span class="back"></span>
+      <span class="papers"><i></i><i></i></span>
       <div class="front">
-        <div class="num">FILE SEALED BY ORDER OF THE CHIEF</div>
-        <h3>Classified</h3>
-        <span class="redact" style="width:80%"></span><span class="redact" style="width:62%"></span><span class="redact" style="width:72%"></span>
-        <p class="blurb" style="margin-top:14px">A new mystery is being prepared. Check back soon, detective.</p>
-        <span class="stamp" style="right:22px;bottom:30px">🔒 LOCKED</span>
+        <span class="clip"></span>
+        <div class="num">NASSAU COUNTY HOMICIDE</div>
+        <h3>The Bellmere <em>Affair</em></h3>
+        <p class="blurb">New Year's Eve, 1925. A millionaire lies dead in his library at midnight. Five suspects. One shot nobody heard.</p>
+        <div class="meta"><span class="age">Ages 13+</span><span>3 acts · ~90 min each</span><span>3 password locks</span><span>3–8 detectives</span></div>
+        <span class="open">🔍 OPEN CASE FILE</span>
+        <span class="stamp" style="right:18px;top:16px;font-size:14px">UNSOLVED</span>
+        <div class="photo"><svg viewBox="0 0 100 100" aria-hidden="true" style="background:#2a2036">
+          <path d="M26 30h48q-4 24-24 26q-20-2-24-26z" fill="#d9b96e" stroke="#f4ecd9" stroke-width="2"/><path d="M50 56v22M36 80h28" stroke="#f4ecd9" stroke-width="3" stroke-linecap="round"/><circle cx="63" cy="35" r="3" fill="#c62828"/></svg><b>EVIDENCE</b></div>
       </div>
-    </div>
+    </a>
 
     <div class="case locked" aria-label="Classified case, coming soon">
       <span class="tab">CASE #????</span><span class="back"></span><span class="papers"><i></i><i></i></span>
@@ -128,14 +135,14 @@ footer{text-align:center;padding:30px 20px 46px;color:#8f9bbd;font-family:"Speci
 
 <script>
 {
-  const c=document.getElementById('snowCase');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  c.addEventListener('click',e=>{
+  const cases=document.querySelectorAll('a.case');
+  cases.forEach(c=>c.addEventListener('click',e=>{
     if(reduce||e.metaKey||e.ctrlKey||e.shiftKey)return;
     e.preventDefault(); c.classList.add('opening');
     setTimeout(()=>{location.href=c.getAttribute('href')},550);
-  });
-  addEventListener('pageshow',()=>c.classList.remove('opening'));
+  }));
+  addEventListener('pageshow',()=>cases.forEach(c=>c.classList.remove('opening')));
 }
 </script>
 </body>
