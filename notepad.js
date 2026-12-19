@@ -30,6 +30,8 @@
   /* ---------- styles ---------- */
   var css = `
 :root{--np-w:min(440px,94vw)}
+@media (min-width:700px){:root{--np-w:min(440px,42vw)}body.np-open{padding-right:var(--np-w)}}
+body{transition:padding-right .32s cubic-bezier(.2,.8,.25,1)}
 .np-fab{position:fixed;right:18px;bottom:18px;z-index:74;width:66px;height:74px;border:none;background:none;padding:0;cursor:pointer;
  filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));transition:transform .15s;-webkit-tap-highlight-color:transparent}
 .np-fab:hover{transform:rotate(-6deg) scale(1.06)}
@@ -76,16 +78,20 @@
  box-shadow:0 0 0 1px rgba(0,0,0,.15),3px 0 0 #efe5c0,6px 0 0 #e2d6ab;
  background-image:radial-gradient(circle at 82% 78%,transparent 34px,rgba(139,90,43,.13) 35px,rgba(139,90,43,.06) 39px,transparent 41px),
  linear-gradient(90deg,transparent 46px,rgba(229,57,53,.55) 46px,rgba(229,57,53,.55) 48px,transparent 48px),
- repeating-linear-gradient(180deg,transparent 0 31px,#b3cde0 31px 32px);background-position:0 0,0 0,0 26px}
-.np-text{position:absolute;inset:26px 10px 0 54px;border:none;background:transparent;resize:none;outline:none;
+ repeating-linear-gradient(180deg,transparent 0 31px,#b3cde0 31px 32px);background-position:0 0,0 0,0 58px}
+.np-text{position:absolute;inset:58px 10px 0 54px;border:none;background:transparent;resize:none;outline:none;
  font:22px/32px "Patrick Hand","Comic Sans MS","Segoe Print",cursive;color:#1a237e;padding:0;margin:0;overflow-y:auto;z-index:1}
 .np-text::placeholder{color:#9aa7b8}
+.np-drawer .np-name{position:absolute;width:auto;box-shadow:none;top:14px;left:54px;right:44px;height:38px;border:none;border-bottom:2px solid rgba(198,40,40,.55);background:transparent;outline:none;padding:0;margin:0;border-radius:0;font:26px/38px "Patrick Hand","Comic Sans MS","Segoe Print",cursive;color:#8e1b1b;z-index:1}
+.np-drawer .np-name::placeholder{color:#c9a9a0;font-size:20px}
+.np-drawer .np-name:focus{border-color:transparent;border-bottom-color:#c62828}
 .np-canvas{position:absolute;inset:0;z-index:2;pointer-events:none;touch-action:none}
 .np-drawer.draw .np-canvas{pointer-events:auto;cursor:crosshair}
 .np-drawer.draw.erase .np-canvas{cursor:cell}
 .np-pageno{position:absolute;right:12px;top:2px;font:13px "Special Elite","Courier New",monospace;color:#8d6e63;z-index:1;pointer-events:none}
 .np-foot{display:flex;align-items:center;gap:8px;padding:8px 14px 12px 18px;color:#f3e3c3;font-family:"Special Elite","Courier New",monospace;font-size:14px}
-.np-foot .np-pg{flex:1;text-align:center}
+.np-foot .np-pg{flex:1;min-width:0;text-align:center;text-align-last:center;background:transparent;color:#f3e3c3;border:1px solid rgba(243,227,195,.35);border-radius:8px;height:32px;font:inherit;font-size:14px;padding:0 6px;cursor:pointer;text-overflow:ellipsis}
+.np-foot .np-pg option{color:#2b1d12;background:#fdf6d8}
 .np-foot .np-tb{font-family:inherit;font-size:14px}
 .np-toast{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:#2b1d12;color:#f3e3c3;padding:6px 14px;border-radius:8px;font-size:15px;
  opacity:0;transition:opacity .2s;pointer-events:none;z-index:5;white-space:nowrap}
@@ -147,10 +153,11 @@
     '<button type="button" class="np-tb" data-t="undo" aria-label="Undo">↶</button>' +
     '</div></div>' +
     '<div class="np-book"><div class="np-spiral"></div><div class="np-page"><div class="np-pageno"></div>' +
+    '<input class="np-name" type="text" maxlength="40" spellcheck="false" placeholder="Name this page (optional)" aria-label="Page name">' +
     '<textarea class="np-text" spellcheck="false" placeholder="Write your clues, suspects and theories here…"></textarea>' +
     '<canvas class="np-canvas"></canvas></div></div>' +
     '<div class="np-foot"><button type="button" class="np-tb" data-p="prev" aria-label="Previous page">◀</button>' +
-    '<span class="np-pg"></span><button type="button" class="np-tb" data-p="next" aria-label="Next page">▶</button>' +
+    '<select class="np-pg" aria-label="Go to page"></select><button type="button" class="np-tb" data-p="next" aria-label="Next page">▶</button>' +
     '<button type="button" class="np-tb" data-p="new">＋ Page</button><button type="button" class="np-tb" data-p="clear" aria-label="Erase this page">🗑️</button></div>' +
     '<div class="np-toast"></div>';
 
@@ -230,6 +237,20 @@
 
   ta.addEventListener("input", function () { page().t = ta.value; save(); });
 
+  /* ---------- page names ---------- */
+  var nm = q(".np-name"), sel = q(".np-pg");
+  nm.addEventListener("input", function () { page().n = nm.value; save(); fillPages(); });
+  nm.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); ta.focus(); } });
+  sel.addEventListener("change", function () { D.cur = +sel.value; save(); render(); });
+  function fillPages() {
+    sel.innerHTML = "";
+    D.pages.forEach(function (p, i) {
+      var n = (p.n || "").trim();
+      sel.appendChild(new Option("Page " + (i + 1) + " of " + D.pages.length + (n ? ": " + n : ""), String(i)));
+    });
+    sel.value = String(D.cur);
+  }
+
   /* ---------- pages ---------- */
   var clearArm = 0;
   dr.querySelector(".np-foot").addEventListener("click", function (e) {
@@ -251,7 +272,7 @@
 
   function render() {
     ta.value = page().t || ""; ta.scrollTop = 0;
-    q(".np-pg").textContent = "Page " + (D.cur + 1) + " of " + D.pages.length;
+    nm.value = page().n || ""; fillPages();
     q(".np-pageno").textContent = "#" + (D.cur + 1);
     q('[data-p="prev"]').disabled = D.cur === 0;
     q('[data-p="next"]').disabled = D.cur >= D.pages.length - 1;
