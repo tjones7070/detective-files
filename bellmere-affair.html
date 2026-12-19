@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Bellmere Affair</title>
-<meta name="description" content="A three-act 1920s murder mystery for grown-ups. Read the evidence as a team, solve each act, and use the answer as the password to the next.">
+<meta name="description" content="A three-act 1920s murder mystery for grown-ups. Read the evidence as a team, solve each act, and use the answer as the password to the next. Share it by QR code, text or link.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Special+Elite&display=swap" rel="stylesheet">
 <style>
@@ -24,12 +24,26 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.tile:focus-visi
 <body>
 
 <style>
+.top{position:sticky;top:0;z-index:6;height:54px;background:#0b0810;border-bottom:1px solid #2e2538;display:flex;align-items:center;gap:8px;padding:0 max(2vw,10px)}
+.top a,.top button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--gold2);background:none;color:var(--gold);text-decoration:none;font:600 15px "Josefin Sans",sans-serif;border-radius:2px;cursor:pointer}
+.top button.pri{background:var(--gold);color:#1a1320;border-color:var(--gold)}
+.top .ttl{flex:1;font-family:Limelight,Georgia,serif;color:var(--gold);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+@media(max-width:520px){.top .lbl{display:none}.top .ttl{font-size:16px}}
+</style>
+<div class="top">
+  <a href="./" aria-label="Back to Detective Files">&lsaquo; <span class="lbl">Case files</span></a>
+  <span class="ttl">The Bellmere Affair</span>
+  <button id="restart" aria-label="Restart the case"><span aria-hidden="true">&#8634;</span> <span class="lbl">Restart</span></button>
+  <button id="share" class="pri" aria-label="Share this case">Share</button>
+</div>
+
+<style>
 header{position:relative;background:linear-gradient(#0d0a14,#231a30 70%,#2b2036);overflow:hidden}
 header .wrap{position:relative;z-index:2;padding:clamp(28px,6vw,70px) max(5vw,16px) 0;text-align:center}
 header h1{font-size:clamp(40px,7vw,72px);letter-spacing:.02em}
 header p{margin:10px auto 0;color:var(--mute);max-width:36em;font-size:20px}
 header svg{display:block;width:100%;height:auto;margin-top:8px}
-nav{position:sticky;top:0;z-index:5;background:#0f0c15;border-bottom:1px solid var(--gold2)}
+nav{position:sticky;top:54px;z-index:5;background:#0f0c15;border-bottom:1px solid var(--gold2)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(2vw,8px)}
 .tab{flex:none;background:none;border:0;color:var(--mute);padding:14px 16px;font-size:16px;border-bottom:3px solid transparent}
 .tab[aria-selected=true]{color:var(--gold);border-bottom-color:var(--gold)}
@@ -137,35 +151,28 @@ dialog::backdrop{background:rgba(8,6,12,.8)}
 <dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><div class="k" id="dk"></div><h3 id="dt"></h3><div class="f" id="df"></div></div><button class="x" id="dx" aria-label="Close">✕</button></div><div class="db" id="dbody"></div><div class="dbtns"><button class="btn ui" id="dnote">Add to notepad</button></div></dialog>
 
 <style>
-#padbtn{position:fixed;right:16px;bottom:16px;z-index:20;width:60px;height:60px;border-radius:50%;background:var(--gold);border:0;box-shadow:0 6px 18px rgba(0,0,0,.5);display:grid;place-items:center}
-#pad{position:fixed;top:0;right:0;bottom:0;z-index:30;width:min(420px,100vw);background:var(--paper);color:var(--ink);transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.5)}
-#pad.open{transform:none}
-.ph{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#e8dcc0;border-bottom:1px solid #cdbd99}
-.ph h3{color:var(--ink);font-size:24px;flex:1}
-.pt{display:flex;gap:6px;padding:10px 14px 0}
-.pt button{flex:1;background:none;border:1px solid #a89878;color:var(--ink);font-family:"Josefin Sans"}
-.pt button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-#padtxt{flex:1;margin:12px 14px;border:1px solid #cdbd99;background:repeating-linear-gradient(#fbf6ea 0 31px,#d9cfb8 31px 32px);font:18px/32px "Special Elite",monospace;padding:0 10px;color:var(--ink);resize:none}
-#drawwrap{flex:1;margin:12px 14px;display:none;flex-direction:column;gap:8px}
-#padcv{flex:1;width:100%;background:#fbf6ea;border:1px solid #cdbd99;touch-action:none}
-.pens{display:flex;gap:8px;flex-wrap:wrap}
-.pens button{width:44px;border:2px solid transparent;border-radius:50%}
-.pens button[aria-pressed=true]{border-color:var(--ink)}
-.pfoot{padding:0 14px 14px;font:14px "Josefin Sans";color:#6b5d4a}
+.share{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.qr svg{width:180px;height:180px;display:block;background:#fff}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sbtns .btn{background:var(--ink);color:var(--paper);text-decoration:none;display:inline-flex;align-items:center}
+#shlink{font:15px "Josefin Sans",sans-serif;overflow-wrap:anywhere;color:var(--red)}
+.chk{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px}
+.dbtns .btn.ghost{color:var(--ink);border-color:#a89878}
+@media(max-width:520px){.share{grid-template-columns:1fr;justify-items:center;text-align:center}.sbtns{justify-content:center}}
 </style>
-<button id="padbtn" aria-label="Open detective notepad" title="Detective notepad">
-  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1a1320" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-</button>
-<aside id="pad" aria-label="Detective notepad" aria-hidden="true">
-  <div class="ph"><h3>Detective notepad</h3><button class="x" id="padx" aria-label="Close notepad">✕</button></div>
-  <div class="pt"><button id="mtype" aria-pressed="true">Type</button><button id="mdraw" aria-pressed="false">Draw</button></div>
-  <textarea id="padtxt" aria-label="Typed notes" placeholder="Suspects, times, contradictions…"></textarea>
-  <div id="drawwrap"><canvas id="padcv" aria-label="Drawing area"></canvas>
-    <div class="pens" id="pens"></div>
-    <button class="btn ghost ui" id="clr" style="color:var(--ink);border-color:#a89878">Clear drawing</button></div>
-  <div class="pfoot">Notes stay on this device only.</div>
-</aside>
+<dialog id="shd" aria-labelledby="sht"><div class="dh"><div><div class="k">Invite your team</div><h3 id="sht">Share this case</h3></div><button class="x" data-close aria-label="Close">&#10005;</button></div>
+<div class="db"><div class="share"><div class="qr" id="qr" role="img" aria-label="QR code for this case"></div>
+<div><p>Teammates can scan the code with a phone camera, or you can send them the link.</p><code id="shlink"></code>
+<div class="sbtns ui"><a class="btn" id="sms" href="#">Text the link</a><button class="btn" id="cplink">Copy link</button><button class="btn" id="native" hidden>More options</button></div>
+<div class="msg" id="shmsg" role="status"></div></div></div></div></dialog>
+<dialog id="rsd" aria-labelledby="rst"><div class="dh"><div><div class="k">Start over</div><h3 id="rst">Restart the case?</h3></div><button class="x" data-close aria-label="Close">&#10005;</button></div>
+<div class="db"><p>Acts II and III lock again on this device, and every clue is marked unread. Your teammates&rsquo; devices aren&rsquo;t affected.</p>
+<label class="chk"><input type="checkbox" id="rsnotes"> Also erase my notepad</label></div>
+<div class="dbtns"><button class="btn ui" id="rsgo">Restart the case</button><button class="btn ghost ui" data-close>Cancel</button></div></dialog>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="notepad.js" data-game="bellmere-affair"></script>
 <script>
 {
 const ACT1 = {"n":1,"name":"Act I","title":"The Champagne Hour","question":"What weapon actually killed Julian Thorne?","answerNote":"Your answer is one word: the weapon. It is also the password that opens Act II.","briefing":"<p>It is 3 a.m., January 1, 1926. The fireworks smoke still hangs over Long Island Sound, and Bellmere is full of police.</p><p>Two hours ago, the butler found Julian Ashcombe Thorne dead on the library floor. Nassau County detectives have two theories. Either someone struck him over the head, or someone poisoned his champagne.</p><p>Inspector Archibald Finch does not like either theory. He has asked your team to read the evidence and tell him what really killed Julian Thorne, and when.</p>","hints":["Start with the two police theories. Does the lab report support a blow to the head, or poison?","The coroner says the head wound bled very little. What does that tell you about when it happened?","Put the coroner’s wound and caliber next to the weapons inventory. Which weapon fits?","Nobody heard a shot. Check the 12:00 entry on the program and what Hastings says about the windows."],"evidence":[{"id":"e1","kind":"news","title":"The New York Tattler","from":"Front page, January 1, 1926 · by Peggy Quill","body":"<p><b>MILLIONAIRE FOUND DEAD AT OWN GALA — Struck Down or Poisoned?</b></p><p>The champagne was still flowing at Bellmere when the music stopped for good. Julian Thorne, Long Island’s most generous host and most mysterious millionaire, was found lifeless in his own library minutes after midnight.</p><p>Your correspondent can report that the detectives are torn. One camp says a heavy blow to the head. The other whispers of a glass that smelled of bitter almonds, and we all know what that means in the detective novels.</p><p>Among the 300 guests were Mrs. Vivian Thorne, her brother Mr. Theodore Harwood, the songbird Miss Lola Delacroix, the Thornes’ devoted physician Dr. Everett Lyle and Mr. Silas Crane of Montauk, whose business with Mr. Thorne is better left unprinted. More tomorrow, darlings.</p>"},{"id":"e2","kind":"report","title":"Scene report","from":"Sgt. Frank Molloy, Nassau County Police · 1:10 a.m.","body":"<p><b>Location:</b> library, west wing. Deceased lying face down before the fireplace, head toward the hearth. Wound to the right temple. Blood on the brass andiron.</p><p><b>Items near body:</b> champagne coupe under the desk, contents spilled on the rug, smell of bitter almonds. Lipstick on the rim. One white carnation, crushed flat, by the deceased’s right hand.</p><p><b>Room:</b> desk lamp lit. Fire burning low in the grate. Wall safe closed. The only window is shut and latched; outside temperature 19°F. The door to the west corridor was closed but not locked.</p><p><b>Note:</b> a faint sharp smell in the room, like the Fourth of July. Took it for smoke drifting in from the fireworks.</p>"},{"id":"e3","kind":"plan","title":"Floor plan of Bellmere","from":"From the estate architect’s drawings","body":"PLAN"},{"id":"e4","kind":"menu","title":"The evening’s program","from":"Printed card, placed at every table","body":"\n<table class=\"prog\"><tr><td>9:00 p.m.</td><td>Guests arrive · orchestra on the terrace</td></tr>\n<tr><td>10:30 p.m.</td><td>Cloakroom closes; wraps and evening bags held by the attendant</td></tr>\n<tr><td>11:00 p.m.</td><td>Miss Lola Delacroix sings in the ballroom</td></tr>\n<tr><td>11:30 p.m.</td><td>Miss Delacroix’s set break</td></tr>\n<tr><td>11:45 p.m.</td><td>All guests to the terrace</td></tr>\n<tr><td>12:00 a.m.</td><td>Midnight toast · Miss Delacroix leads Auld Lang Syne from the terrace bandstand · the photographer takes the midnight portrait</td></tr>\n<tr><td>12:00–12:15</td><td>Fireworks over the Sound from two barges</td></tr></table>"},{"id":"e5","kind":"menu","title":"Bar card","from":"The Bellmere bar, New Year’s Eve","body":"\n<table class=\"prog\"><tr><td>Bellmere Sour</td><td>Champagne, gin, lemon and orgeat (almond syrup). Miss Delacroix’s favorite</td></tr>\n<tr><td>Midnight Rickey</td><td>Gin, lime, soda</td></tr>\n<tr><td>West Egg Sidecar</td><td>Cognac, orange liqueur, lemon</td></tr>\n<tr><td>Champagne</td><td>Pol Roger 1914, for the toast</td></tr></table>"},{"id":"e6","kind":"report","title":"Attending physician’s note","from":"Dr. Everett Lyle · 12:30 a.m.","body":"<p>Called to the library at 12:22. Life pronounced extinct at 12:25.</p><p>Contusion to the right temple, consistent with a fall or a blow. A distinct odor of almonds at the lips. I strongly suspect cyanide and recommend the glass be tested at once.</p><p>Death within the past hour.</p>"},{"id":"e7","kind":"report","title":"Coroner’s report","from":"Dr. Ruth Abernathy, Nassau County Coroner · January 1, 2 p.m.","body":"<p><b>Poison:</b> none. No cyanide or other poison found in the stomach or blood. No almond odor in the tissues.</p><p><b>Head:</b> shallow wound to the right temple. It bled very little, which tells me the heart had stopped or was stopping when it happened. This is the injury of a man who fell, not the cause of death.</p><p><b>Cause of death:</b> a small round wound on the left side, beneath the arm, hidden by the fold of the jacket. Edges blackened, with powder grains tattooed into the skin: the muzzle was within a few inches. One soft lead round ball recovered near the heart. <b>Caliber .41.</b> Consistent with a short-barreled pocket pistol fired at close range.</p><p><b>Time of death:</b> about midnight.</p>"},{"id":"e8","kind":"report","title":"Crime lab report","from":"Nassau County laboratory · January 1","body":"<p><b>Champagne coupe:</b> champagne, gin, lemon and orgeat syrup. The almond odor comes from the orgeat. No poison of any kind. Lipstick on the rim: a red shade sold as Cherry Flame.</p><p><b>Silver-headed walking cane</b> (property of Mr. T. Harwood, found in the library umbrella stand): stain on the head is red wine. No blood, no hair.</p><p><b>Brass andiron:</b> blood and hair of the deceased, at the height of a falling man’s head.</p>"},{"id":"e9","kind":"report","title":"Weapons inventory","from":"Sgt. Molloy · every firearm and blade at Bellmere that night","body":"\n<table class=\"prog\"><tr><td>Colt .45 automatic</td><td>Mr. Thorne’s, in his desk drawer. Fully loaded, not fired, still oiled</td></tr>\n<tr><td>Smith &amp; Wesson .38 revolver</td><td>Mr. S. Crane’s, carried in a shoulder holster. Six rounds, none fired. He was not happy to surrender it</td></tr>\n<tr><td>Winchester rifle</td><td>Gun room, locked. Dust on the barrel</td></tr>\n<tr><td>Brass letter opener</td><td>Missing from the library desk. Blade about 8 inches, flat and sharp</td></tr>\n<tr><td>Silver-headed cane</td><td>Mr. T. Harwood’s. See lab report</td></tr>\n<tr><td>Remington Double Derringer, .41</td><td>Mrs. V. Thorne states she owns a pearl-handled pocket pistol and keeps it in her evening bag. Bag not yet examined: Mrs. Thorne is under Dr. Lyle’s care and the bag is with her maid</td></tr></table>"},{"id":"e10","kind":"statement","title":"Statement of Hastings, butler","from":"Taken by Sgt. Molloy at 1:30 a.m.","body":"<p>“I went to the library at twenty past twelve to bank the fire for the night. I hadn’t added a log since eleven, sir. The door was shut. Mr. Thorne was on the floor by the hearth.</p><p>“Did I hear anything? Sir, from twelve o’clock to a quarter past you couldn’t hear yourself think. The fireworks rattled every window in the house.</p><p>“There was a smell in the room. Sharp, like a struck match. I thought it odd, with the window shut tight. The library looks west over the rose garden, and the fireworks were out over the Sound to the north.”</p>"},{"id":"e11","kind":"statement","title":"Guest statements","from":"Three guests, taken on the terrace","body":"<p><b>Mrs. Adelaide Fenn:</b> “I heard nothing but bangs and cheering. The whole sky was green and gold.”</p><p><b>Mr. Howard Pruitt:</b> “A gunshot? With those barges going off? You could have fired a cannon in the ballroom.”</p><p><b>Miss June Carrow:</b> “The doctor, Dr. Lyle, kept telling everyone it must be poison. He seemed very sure.”</p>"}]};
@@ -312,47 +319,38 @@ function openClue(key){
   document.querySelector(`[data-e="${key}"]`)?.classList.add('seen');
 }
 
-/* notepad */
-const pad=$('pad'), txt=$('padtxt'), cv=$('padcv'), cx=cv.getContext('2d');
-txt.value = store.get('notes')||'';
-txt.addEventListener('input',()=>store.set('notes',txt.value));
-function openPad(open){ pad.classList.toggle('open',open); pad.setAttribute('aria-hidden',!open); if(open) sizeCv(); }
-function mode(d){ $('mtype').setAttribute('aria-pressed',!d); $('mdraw').setAttribute('aria-pressed',d); txt.style.display=d?'none':''; $('drawwrap').style.display=d?'flex':'none'; if(d) sizeCv(); }
-let pen='#2a2118', drawing=false;
-const PENS=['#2a2118','#9b2335','#2b5c8a','#b08a2e'];
-$('pens').innerHTML = PENS.map((c,i)=>`<button data-pen="${c}" style="background:${c}" aria-label="Pen colour ${i+1}" aria-pressed="${i===0}"></button>`).join('');
-function sizeCv(){
-  const r = cv.getBoundingClientRect(); if(!r.width) return;
-  const dpr = devicePixelRatio||1;
-  if(cv.width===Math.round(r.width*dpr) && cv.height===Math.round(r.height*dpr)) return;
-  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
-  cx.setTransform(dpr,0,0,dpr,0,0); cx.lineCap='round'; cx.lineJoin='round'; cx.lineWidth=3;
-  const src=store.get('drawing'); if(src){ const im=new Image(); im.onload=()=>cx.drawImage(im,0,0,r.width,r.height); im.src=src; }
+const shareUrl = location.origin + location.pathname;
+function openShare(){
+  $('shlink').textContent = shareUrl;
+  $('sms').href = 'sms:?&body=' + encodeURIComponent('Join me for a 1920s murder mystery, The Bellmere Affair: ' + shareUrl);
+  $('native').hidden = !navigator.share;
+  if(!$('qr').firstChild){ try{ const q = qrcode(0,'M'); q.addData(shareUrl); q.make(); $('qr').innerHTML = q.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(err){ $('qr').style.display='none'; } }
+  $('shmsg').textContent = ''; $('shd').showModal();
 }
-const pt = e => { const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
-cv.addEventListener('pointerdown',e=>{ drawing=true; cv.setPointerCapture(e.pointerId); cx.strokeStyle=pen; cx.beginPath(); cx.moveTo(...pt(e)); });
-cv.addEventListener('pointermove',e=>{ if(!drawing) return; cx.lineTo(...pt(e)); cx.stroke(); });
-const end=()=>{ if(!drawing) return; drawing=false; try{store.set('drawing',cv.toDataURL())}catch(e){} };
-cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
-$('clr').addEventListener('click',()=>{ cx.clearRect(0,0,cv.width,cv.height); store.set('drawing',''); });
-const padRo = new ResizeObserver(()=>{ if(pad.classList.contains('open')) sizeCv(); }); padRo.observe(cv);
+function restart(){
+  try{ Object.keys(localStorage).filter(k=>k.startsWith('bellmere.')).forEach(k=>localStorage.removeItem(k)); }catch(err){}
+  if($('rsnotes').checked && window.DetectiveNotepad) DetectiveNotepad.clear();
+  delete acts[2]; delete acts[3]; fin = null; $('rsnotes').checked = false;
+  $('rsd').close(); go('how');
+}
 
 document.addEventListener('click',async e=>{
-  const t = e.target.closest('[data-v],[data-go],[data-e],[data-pen],#copy,#dx,#dnote,#padbtn,#padx,#mtype,#mdraw');
+  const t = e.target.closest('[data-v],[data-go],[data-e],[data-close],#copy,#dx,#dnote,#share,#restart,#rsgo,#cplink,#native');
   if(!t) return;
   if(t.dataset.v) go(t.dataset.v);
   else if(t.dataset.go) go(t.dataset.go);
   else if(t.dataset.e) openClue(t.dataset.e);
-  else if(t.dataset.pen){ pen=t.dataset.pen; document.querySelectorAll('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b===t)); }
+  else if(t.hasAttribute('data-close')) t.closest('dialog').close();
   else if(t.id==='copy'){ try{ await navigator.clipboard.writeText($('shurl').textContent); $('cmsg').textContent='Copied. Send it to your team.'; }catch(err){ $('cmsg').textContent='Select the link and copy it.'; } }
   else if(t.id==='dx') $('dlg').close();
-  else if(t.id==='dnote'){ $('dlg').close(); txt.value += (txt.value&&!txt.value.endsWith('\n')?'\n':'')+'— '+t.dataset.t+': '; store.set('notes',txt.value); mode(false); openPad(true); txt.focus(); }
-  else if(t.id==='padbtn') openPad(!pad.classList.contains('open'));
-  else if(t.id==='padx') openPad(false);
-  else if(t.id==='mtype') mode(false);
-  else if(t.id==='mdraw') mode(true);
+  else if(t.id==='dnote'){ $('dlg').close(); if(window.DetectiveNotepad) DetectiveNotepad.open(t.dataset.t); }
+  else if(t.id==='share') openShare();
+  else if(t.id==='restart') $('rsd').showModal();
+  else if(t.id==='rsgo') restart();
+  else if(t.id==='cplink'){ try{ await navigator.clipboard.writeText(shareUrl); $('shmsg').textContent='Link copied.'; }catch(err){ $('shmsg').textContent='Press and hold the link above to copy it.'; } }
+  else if(t.id==='native'){ try{ await navigator.share({title:'The Bellmere Affair',text:'Join me for a 1920s murder mystery.',url:shareUrl}); }catch(err){} }
 });
-$('dlg').addEventListener('click',e=>{ if(e.target===$('dlg')) $('dlg').close(); });
+for(const d of ['dlg','shd','rsd']) $(d).addEventListener('click',e=>{ if(e.target===$(d)) $(d).close(); });
 document.addEventListener('submit',e=>{ e.preventDefault(); submit(e.target); });
 
 async function boot(){
