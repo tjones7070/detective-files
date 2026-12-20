@@ -78,13 +78,13 @@ body.np-open .tb-fab:not(.tb-moved){right:calc(var(--np-w) + 18px)}
 .tb-tbl td{border:1px solid #d8c99f;padding:3px 5px;text-align:center}
 .tb-tap td{width:20%;padding:6px}
 [data-fk-mirror]{display:inline-block;transform:scaleX(-1);transition:transform .5s}
-.tb-hm{position:fixed;z-index:80;width:248px;height:300px;cursor:grab;touch-action:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4));-webkit-user-select:none;user-select:none}.tb-hm:active{cursor:grabbing}.tb-hm svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.tb-hm-glass{position:absolute;left:14px;top:14px;width:220px;height:170px;border-radius:50%;overflow:hidden;background:rgba(225,235,245,.12)}.tb-hm-ref{position:absolute;inset:0;overflow:hidden}.tb-hm-glass:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;background:linear-gradient(125deg,rgba(255,255,255,.38) 0,rgba(255,255,255,.1) 18%,transparent 30%,transparent 52%,rgba(255,255,255,.16) 58%,transparent 64%,transparent 72%,rgba(255,255,255,.1) 76%,transparent 82%),radial-gradient(ellipse at 30% 22%,rgba(255,255,255,.28),transparent 45%),linear-gradient(180deg,rgba(210,225,240,.1),rgba(160,180,200,.14));box-shadow:inset 0 0 22px rgba(255,255,255,.45),inset 0 -8px 18px rgba(80,90,110,.18)}
+.tb-hm{position:fixed;z-index:80;width:248px;height:300px;cursor:grab;touch-action:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4));-webkit-user-select:none;user-select:none}.tb-hm:active{cursor:grabbing}.tb-hm>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.tb-hm-glass{position:absolute;left:14px;top:14px;width:220px;height:170px;border-radius:50%;overflow:hidden;background:rgba(225,235,245,.12)}.tb-hm-ref{position:absolute;inset:0;overflow:hidden}.tb-hm-glass:after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;z-index:2;background:linear-gradient(125deg,rgba(255,255,255,.38) 0,rgba(255,255,255,.1) 18%,transparent 30%,transparent 52%,rgba(255,255,255,.16) 58%,transparent 64%,transparent 72%,rgba(255,255,255,.1) 76%,transparent 82%),radial-gradient(ellipse at 30% 22%,rgba(255,255,255,.28),transparent 45%),linear-gradient(180deg,rgba(210,225,240,.1),rgba(160,180,200,.14));box-shadow:inset 0 0 22px rgba(255,255,255,.45),inset 0 -8px 18px rgba(80,90,110,.18)}
 [data-fk-uv]{color:transparent!important;text-shadow:none!important;transition:color .25s,text-shadow .25s}
 [data-fk-uv].tb-glow{color:#d4ff3a!important;text-shadow:0 0 6px #b2ff00,0 0 14px #7cff00!important}
 [data-fk-tiny]{font-size:5px!important;line-height:1.2;letter-spacing:0;opacity:.85}
 .tb-dark{position:fixed;inset:0;z-index:77;pointer-events:none;background:radial-gradient(circle 120px at var(--x,50%) var(--y,50%),rgba(150,70,255,.28),rgba(30,0,60,.55) 70%,rgba(5,0,15,.72) 160px)}
 .tb-glass{position:fixed;z-index:80;width:300px;height:300px;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
-.tb-glass svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible}
+.tb-glass>svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible}
 .tb-lg{position:absolute;width:190px;height:190px;border-radius:50%;overflow:hidden;background:rgba(235,244,252,.18)}
 .tb-lg:after{content:"";position:absolute;inset:0;border-radius:50%;z-index:2;pointer-events:none;background:linear-gradient(130deg,rgba(255,255,255,.34) 0,rgba(255,255,255,.08) 20%,transparent 32%,transparent 60%,rgba(255,255,255,.12) 66%,transparent 72%),radial-gradient(circle at 32% 26%,rgba(255,255,255,.3),transparent 40%);box-shadow:inset 0 0 20px rgba(255,255,255,.5),inset 0 -8px 16px rgba(60,70,90,.18)}
 .tb-mag{position:absolute;inset:0;overflow:hidden;border-radius:50%}
@@ -444,6 +444,14 @@ html.tb-nocursor .fk-drawer,html.tb-nocursor .fk-drawer *{cursor:auto!important}
       } else {
         k = n.cloneNode(true);
         [k].concat(Array.prototype.slice.call(k.querySelectorAll("[id]"))).forEach(function (x) { if (x.removeAttribute) x.removeAttribute("id"); });
+        // The copy loses page styles that sized its pictures, so pin each picture to its real size.
+        var om = n.querySelectorAll("svg,img,canvas"), km = k.querySelectorAll("svg,img,canvas");
+        for (var j = 0; j < om.length && j < km.length; j++) {
+          var orr = om[j].getBoundingClientRect();
+          km[j].style.width = orr.width + "px"; km[j].style.height = orr.height + "px";
+          km[j].style.maxWidth = "none"; km[j].style.maxHeight = "none";
+          if (om[j].tagName === "CANVAS") { try { km[j].getContext("2d").drawImage(om[j], 0, 0); } catch (x) {} }
+        }
         ["fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "color", "textAlign", "letterSpacing", "whiteSpace", "padding", "backgroundColor", "backgroundImage", "border", "borderRadius"].forEach(function (p) { k.style[p] = cs[p]; });
       }
       k.style.position = "absolute"; k.style.left = "0"; k.style.top = "0"; k.style.margin = "0";
@@ -549,6 +557,14 @@ html.tb-nocursor .fk-drawer,html.tb-nocursor .fk-drawer *{cursor:auto!important}
       } else {
         k = n.cloneNode(true);
         [k].concat(Array.prototype.slice.call(k.querySelectorAll("[id]"))).forEach(function (x) { if (x.removeAttribute) x.removeAttribute("id"); });
+        // The copy loses page styles that sized its pictures, so pin each picture to its real size.
+        var om = n.querySelectorAll("svg,img,canvas"), km = k.querySelectorAll("svg,img,canvas");
+        for (var j = 0; j < om.length && j < km.length; j++) {
+          var orr = om[j].getBoundingClientRect();
+          km[j].style.width = orr.width + "px"; km[j].style.height = orr.height + "px";
+          km[j].style.maxWidth = "none"; km[j].style.maxHeight = "none";
+          if (om[j].tagName === "CANVAS") { try { km[j].getContext("2d").drawImage(om[j], 0, 0); } catch (x) {} }
+        }
         ["fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "color", "textAlign", "letterSpacing", "whiteSpace", "padding", "backgroundColor", "backgroundImage", "border", "borderRadius"].forEach(function (p) { k.style[p] = cs[p]; });
       }
       k.style.position = "absolute"; k.style.left = "0"; k.style.top = "0"; k.style.margin = "0";
