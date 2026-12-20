@@ -5,7 +5,7 @@
  *   <script src="fieldkit.js" data-game="my-game-id"></script>
  * Optional: data-tools="ring,codes,mirror" shows only those tools.
  *
- * A FIELD KIT button sits above the notepad button. Tools:
+ * A FIELD KIT button sits above the notepad button. Drag it anywhere (it remembers the spot; double-click puts it back). Tools:
  *   ring     Decoder ring: spin the inner wheel to crack a shift cipher
  *   codes    Code breaker: number code (A=1), backwards alphabet, reversed text, phone keypad
  *   mirror   Mirror: hold it up to flip anything marked data-fk-mirror
@@ -46,10 +46,11 @@
 
   /* ---------- styles ---------- */
   var css = `
-.tb-fab{position:fixed;right:18px;bottom:104px;z-index:74;width:66px;height:66px;border:none;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.tb-fab{touch-action:none;position:fixed;right:18px;bottom:104px;z-index:74;width:66px;height:66px;border:none;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));transition:transform .15s;-webkit-tap-highlight-color:transparent}
 .tb-fab:hover{transform:rotate(6deg) scale(1.06)}
 .tb-fab span{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#2b1d12;color:#f3e3c3;font:11px "Special Elite","Courier New",monospace;padding:2px 7px;border-radius:4px;letter-spacing:.06em;white-space:nowrap}
-body.np-open .tb-fab{right:calc(var(--np-w) + 18px)}
+body.np-open .tb-fab:not(.tb-moved){right:calc(var(--np-w) + 18px)}
+.tb-fab.tb-moved{transition:none}
 .tb-panel{position:fixed;right:18px;bottom:180px;z-index:78;width:min(360px,calc(100vw - 24px));background:#3b2a1a;color:#f3e3c3;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:14px;display:none;font-family:"Special Elite","Courier New",monospace}
 .tb-panel.on{display:block}
 body.np-open .tb-panel{right:calc(var(--np-w) + 18px)}
@@ -190,12 +191,61 @@ html.tb-nocursor .tb-win .tb-bar{cursor:move!important}
 
   var active = {};
   function mark() { panel.querySelectorAll("[data-tool]").forEach(function (b) { b.classList.toggle("on", !!active[b.dataset.tool]); }); }
+  function placePanel() {
+    if (!fab.classList.contains("tb-moved")) { panel.style.left = panel.style.top = panel.style.right = panel.style.bottom = ""; return; }
+    var r = fab.getBoundingClientRect(), pw = panel.offsetWidth || 360, ph = panel.offsetHeight || 300;
+    var left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+    var top = r.top - ph - 10 >= 8 ? r.top - ph - 10 : Math.min(innerHeight - ph - 8, r.bottom + 10);
+    panel.style.left = left + "px"; panel.style.top = Math.max(8, top) + "px"; panel.style.right = "auto"; panel.style.bottom = "auto";
+  }
   function togglePanel(on) {
     var show = on == null ? !panel.classList.contains("on") : on;
     panel.classList.toggle("on", show);
-    if (show) float(panel); else unfloat(panel);
+    if (show) { float(panel); placePanel(); } else unfloat(panel);
   }
-  fab.addEventListener("click", function () { togglePanel(); });
+
+  /* drag the Field Kit button anywhere; a tap still opens it */
+  var POSKEY = "dfk:pos", fid = null, fsx = 0, fsy = 0, fox = 0, foy = 0, moved = false, justDragged = false;
+  function setFab(x, y) {
+    var w = fab.offsetWidth || 66, h = fab.offsetHeight || 66;
+    x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(4, Math.min(innerHeight - h - 10, y));
+    fab.style.left = x + "px"; fab.style.top = y + "px"; fab.style.right = "auto"; fab.style.bottom = "auto";
+    fab.classList.add("tb-moved");
+    return [x, y];
+  }
+  try { var sp = JSON.parse(localStorage.getItem(POSKEY)); if (sp && sp.length === 2) requestAnimationFrame(function () { setFab(sp[0] * innerWidth, sp[1] * innerHeight); }); } catch (e) {}
+  fab.addEventListener("pointerdown", function (e) {
+    fid = e.pointerId; moved = false; fsx = e.clientX; fsy = e.clientY;
+    var r = fab.getBoundingClientRect(); fox = e.clientX - r.left; foy = e.clientY - r.top;
+    try { fab.setPointerCapture(fid); } catch (x) {}
+  });
+  fab.addEventListener("pointermove", function (e) {
+    if (e.pointerId !== fid) return;
+    if (!moved && Math.abs(e.clientX - fsx) + Math.abs(e.clientY - fsy) < 8) return;
+    moved = true; e.preventDefault();
+    setFab(e.clientX - fox, e.clientY - foy);
+    if (panel.classList.contains("on")) placePanel();
+  });
+  function fabUp(e) {
+    if (e.pointerId !== fid) return;
+    fid = null;
+    if (moved) {
+      justDragged = true; setTimeout(function () { justDragged = false; }, 50);
+      var r = fab.getBoundingClientRect();
+      try { localStorage.setItem(POSKEY, JSON.stringify([r.left / innerWidth, r.top / innerHeight])); } catch (x) {}
+    }
+  }
+  fab.addEventListener("pointerup", fabUp); fab.addEventListener("pointercancel", fabUp);
+  fab.addEventListener("dblclick", function () {
+    fab.classList.remove("tb-moved"); fab.style.left = fab.style.top = fab.style.right = fab.style.bottom = "";
+    try { localStorage.removeItem(POSKEY); } catch (x) {}
+    placePanel();
+  });
+  addEventListener("resize", function () {
+    if (!fab.classList.contains("tb-moved")) return;
+    var r = fab.getBoundingClientRect(); setFab(r.left, r.top); if (panel.classList.contains("on")) placePanel();
+  });
+  fab.addEventListener("click", function () { if (justDragged) return; togglePanel(); });
   panel.querySelector(".tb-x").addEventListener("click", function () { togglePanel(false); });
   panel.addEventListener("click", function (e) {
     var b = e.target.closest("[data-tool]"); if (!b) return;
