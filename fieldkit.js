@@ -86,8 +86,13 @@ body.tb-mirror [data-fk-mirror]{transform:none;background:linear-gradient(90deg,
 [data-fk-uv].tb-glow{color:#d4ff3a!important;text-shadow:0 0 6px #b2ff00,0 0 14px #7cff00!important}
 [data-fk-tiny]{font-size:5px!important;line-height:1.2;letter-spacing:0;opacity:.85}
 .tb-dark{position:fixed;inset:0;z-index:77;pointer-events:none;background:radial-gradient(circle 120px at var(--x,50%) var(--y,50%),rgba(150,70,255,.28),rgba(30,0,60,.55) 70%,rgba(5,0,15,.72) 160px)}
-.tb-glass{position:fixed;z-index:80;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:8px solid #6d4c2f;box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 0 18px rgba(255,255,255,.6);background:rgba(240,248,255,.35);pointer-events:none;display:grid;place-items:center;text-align:center;padding:16px;box-sizing:border-box;font:16px/1.25 "Special Elite","Courier New",monospace;color:#1e1e1e;overflow:hidden}
-.tb-glass:after{content:"";position:absolute;right:-56px;bottom:-56px;width:70px;height:16px;background:#6d4c2f;transform:rotate(45deg);border-radius:6px}
+.tb-glass{position:fixed;z-index:80;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;border:8px solid #6d4c2f;box-shadow:0 8px 20px rgba(0,0,0,.45);background:rgba(240,248,255,.35);pointer-events:none;overflow:hidden;box-sizing:border-box}
+.tb-glass:before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 18px rgba(255,255,255,.7),inset 0 -6px 14px rgba(0,0,0,.15);z-index:2;pointer-events:none}
+.tb-mag{position:absolute;inset:0;overflow:hidden;border-radius:50%}
+.tb-cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;z-index:3;background:linear-gradient(#c62828,#c62828) center/2px 100% no-repeat,linear-gradient(#c62828,#c62828) center/100% 2px no-repeat;opacity:.55}
+html.tb-nocursor,html.tb-nocursor *{cursor:none!important}
+html.tb-nocursor .tb-win,html.tb-nocursor .tb-win *{cursor:auto!important}
+html.tb-nocursor .tb-win .tb-bar{cursor:move!important}
 .tb-redlens{position:fixed;z-index:80;width:240px;height:150px;border-radius:12px;border:6px solid #2b1d12;background:#ff1a1a;mix-blend-mode:multiply;cursor:move;touch-action:none;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 .tb-redlens span{position:absolute;left:8px;top:4px;font:12px "Special Elite",monospace;color:#000;opacity:.6}
 .tb-grid-ov{position:fixed;inset:0;z-index:76;pointer-events:none;background-image:linear-gradient(rgba(198,40,40,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(198,40,40,.35) 1px,transparent 1px);background-size:40px 40px}
@@ -328,22 +333,68 @@ body.tb-mirror [data-fk-mirror]{transform:none;background:linear-gradient(90deg,
 
   /* Magnifier */
   BUILD.lens = function () {
-    var g = float(el("div", "tb-glass"));
+    // A real lens: it shows an enlarged copy of whatever is under it.
+    var S = 3, SIZE = 190, C = (SIZE - 16) / 2;
+    var g = float(el("div", "tb-glass", '<div class="tb-mag"></div><i class="tb-cross"></i>'));
+    var mag = g.querySelector(".tb-mag"), src = null, copy = null, raf = 0, last = null;
+    document.documentElement.classList.add("tb-nocursor");
     g.style.left = innerWidth / 2 + "px"; g.style.top = innerHeight / 2 + "px";
-    function mv(e) {
-      g.style.left = e.clientX + "px"; g.style.top = e.clientY + "px";
-      var hit = "", best = 90 * 90;
-      document.querySelectorAll("[data-fk-tiny]").forEach(function (u) {
-        var r = u.getBoundingClientRect(); if (!r.width) return;
-        var dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), d2 = dx * dx + dy * dy;
-        if (d2 < best) { best = d2; hit = u.textContent; }
-      });
-      g.textContent = hit;
+    function isBlock(n) { var d = getComputedStyle(n).display; return !/^inline/.test(d) || n.tagName === "IMG" || n.tagName === "CANVAS"; }
+    function pick(x, y) {
+      var n = document.elementFromPoint(x, y);
+      if (!n || n.closest(".tb-glass,.tb-win,.tb-fab,.tb-panel")) return null;
+      var media = n.closest("img,svg,canvas,table");
+      if (media) n = media;
+      while (n && n !== document.body && !isBlock(n)) n = n.parentElement;
+      if (!n || n === document.body || n === document.documentElement) return null;
+      var r = n.getBoundingClientRect();
+      return r.width > 1400 || r.height > 900 ? null : n;
     }
-    addEventListener("pointermove", mv, true); addEventListener("pointerdown", mv, true);
+    function bgOf(n) {
+      for (; n && n.nodeType === 1; n = n.parentElement) {
+        var c = getComputedStyle(n).backgroundColor;
+        if (c && c !== "transparent" && !/rgba\(.*,\s*0\)$/.test(c)) return c;
+      }
+      return "#fff";
+    }
+    function build(n) {
+      var r = n.getBoundingClientRect(), cs = getComputedStyle(n), k;
+      if (n.tagName === "CANVAS") {
+        k = document.createElement("canvas"); k.width = n.width; k.height = n.height; k.getContext("2d").drawImage(n, 0, 0);
+      } else {
+        k = n.cloneNode(true);
+        [k].concat(Array.prototype.slice.call(k.querySelectorAll("[id]"))).forEach(function (x) { if (x.removeAttribute) x.removeAttribute("id"); });
+        ["fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "color", "textAlign", "letterSpacing", "whiteSpace", "padding", "backgroundColor", "backgroundImage", "border", "borderRadius"].forEach(function (p) { k.style[p] = cs[p]; });
+      }
+      k.style.position = "absolute"; k.style.left = "0"; k.style.top = "0"; k.style.margin = "0";
+      k.style.width = r.width + "px"; k.style.height = r.height + "px"; k.style.boxSizing = "border-box";
+      k.style.transformOrigin = "0 0"; k.style.maxWidth = "none"; k.style.maxHeight = "none";
+      mag.innerHTML = ""; mag.appendChild(k); mag.style.background = bgOf(n);
+      return k;
+    }
+    function draw() {
+      raf = 0; if (!last) return;
+      var e = last, touch = e.pointerType === "touch" || e.pointerType === "pen";
+      var gy = touch ? e.clientY - 130 : e.clientY;
+      g.style.left = e.clientX + "px"; g.style.top = gy + "px";
+      var n = pick(e.clientX, e.clientY);
+      if (!n) { src = null; mag.innerHTML = ""; mag.style.background = "rgba(240,248,255,.35)"; return; }
+      if (n !== src) { src = n; copy = build(n); }
+      var r = n.getBoundingClientRect();
+      copy.style.transform = "translate(" + (C - (e.clientX - r.left) * S) + "px," + (C - (e.clientY - r.top) * S) + "px) scale(" + S + ")";
+    }
+    function mv(e) { last = e; if (!raf) raf = requestAnimationFrame(draw); }
+    function scroll() { src = null; if (!raf) raf = requestAnimationFrame(draw); }
+    addEventListener("pointermove", mv, true); addEventListener("pointerdown", mv, true); addEventListener("scroll", scroll, true);
     var b = el("div");
-    b.innerHTML = '<p>Move the magnifying glass over tiny print on a clue to read it.</p>';
-    return { nodes: [g, win("lens", "MAGNIFIER", b)], stop: function () { removeEventListener("pointermove", mv, true); removeEventListener("pointerdown", mv, true); } };
+    b.innerHTML = '<p>Move the magnifying glass over any clue to see it up close. Tiny print becomes easy to read. On a phone or tablet, drag your finger and the glass floats just above it.</p>';
+    return {
+      nodes: [g, win("lens", "MAGNIFIER", b)],
+      stop: function () {
+        removeEventListener("pointermove", mv, true); removeEventListener("pointerdown", mv, true); removeEventListener("scroll", scroll, true);
+        document.documentElement.classList.remove("tb-nocursor"); if (raf) cancelAnimationFrame(raf);
+      }
+    };
   };
 
   /* Red lens */
