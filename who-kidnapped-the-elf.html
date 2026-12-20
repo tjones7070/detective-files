@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Who Kidnapped the Elf? | North Pole Detective Bureau</title>
-<meta name="claude:search" content="A Christmas whodunnit mystery game for kids ages 10 to 12. Detectives read evidence, newspaper articles and suspect alibis, then type codes into case locks to unlock each sealed envelope, with up to three hints per lock. A grown-up setup page sets the elf names and the real hiding spot the kids must find. Styled like a North Pole detective case file.">
+<meta name="claude:search" content="A Christmas whodunnit mystery game for kids ages 8 to 10. Detectives read evidence, newspaper articles and suspect alibis, then type codes into case locks to unlock each sealed envelope, with up to three hints per lock. A grown-up setup page sets the elf names and the real hiding spot the kids must find. Styled like a North Pole detective case file.">
 <style>
 :root{--red:#c62828;--dred:#8e1b1b;--green:#2e7d32;--dgreen:#1b5e20;--kraft:#e6cfa0;--dkraft:#b8955a;--paper:#fffdf7;--ink:#2b2b2b;--blue:#1565c0;--ice:#e3f2fd;--gold:#f9a825;--grey:#757575}
 *{box-sizing:border-box}
@@ -119,6 +119,7 @@ table.log th{font-size:12px;text-transform:uppercase;color:#555}
 .key-grid div{display:flex;flex-direction:column;align-items:center;font-weight:bold;color:var(--red)}
 .hearts{color:#43a047;font-family:Georgia,serif;font-weight:bold;font-size:20px;transform:rotate(-6deg);text-align:right;margin-top:8px}
 /* lock */
+.fk-prints{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;font-size:14px;font-weight:bold}.fk-prints span{display:block}
 .lock{background:#fff3e0;border:3px solid #fb8c00;border-radius:14px;padding:20px;margin-top:30px}
 .lock h2{margin:0;color:#e65100;font-size:26px}
 .lock .mission{font-family:Georgia,serif;font-weight:bold;font-size:18px;margin:8px 0 10px}
@@ -255,6 +256,7 @@ footer{text-align:center;padding:20px 0 40px;font-size:13px;color:#7a6a48}
         <li>Each part of the case ends with a <b>Case Lock</b>. Type in the right answers to unlock the next sealed envelope.</li>
         <li>You start with <b>10 Detective Stars ⭐</b>. Each hint or wrong answer costs 1 star.</li>
         <li>Stuck? Take up to 3 hints, one at a time. After 3 hints, you can see the answer and keep going.</li>
+        <li>Some clues need detective tools. Tap the red <b>Field Kit</b> button in the corner for a magnifying glass, blacklight, fingerprint kit, decoder ring and more. Want paper tools? Print the paper Field Kit from the same menu.</li>
         <li>Solve all 3 parts to find out where <span class="kname"></span> is hidden. Then go find <span class="khim"></span>!</li>
       </ol>
     </div>
@@ -310,6 +312,7 @@ footer{text-align:center;padding:20px 0 40px;font-size:13px;color:#7a6a48}
 <footer class="noprint"><a href="./" style="color:#7a6a48">← All Detective Files</a> • Case #1225 • <button class="linklike" data-go="setup">Grown-up setup</button></footer>
 
 <script src="notepad.js" data-game="who-kidnapped-the-elf"></script>
+<script src="fieldkit.js" data-game="who-kidnapped-the-elf"></script>
 <div class="confirm" id="confirmBox" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
   <div class="box">
     <div style="font-size:44px;line-height:1">🎁</div>
@@ -474,6 +477,7 @@ function renderP1(){
    ${evi("WITNESS","Statement: {E}",`<div class="statement"><b>{EU} SAYS:</b>"I got to the Cocoa Café at 7:30 PM. {K} wasn't there, so I waited and ordered a Triple Marshmallow Cocoa. I kept the receipt. I didn't leave the café until about 8:00. That mitten? I lost my mittens on Monday. I'm pretty sure I left them in my cubby!"</div>`,{doc:true})}
    ${evi("RECEIPT","Found in {E}'s pocket",`<div class="receipt"><b>COCOA CAFÉ</b><br>12 Marshmallow Way, North Pole<hr>DATE: Candy Cane Ball<br>TIME: 19:44<br>TABLE: 3 • SERVER: Mocha<hr>1 Triple Marshmallow Cocoa ... 2★<br>1 Candy Cane Stir Stick ... FREE<hr><b>TOTAL ... 2★</b><br>PAID: {E}<br><br>Thank you! Stay cozy!<br><small>(Elf cafés print time on a 24-hour clock)</small></div>`,{doc:true})}
    ${evi("MAP","Map of the North Pole",img("map","map"))}
+   ${evi("TINY PRINT","Back of {E}'s café receipt",`<div class="receipt"><b>COCOA CAFÉ</b><br><i>Something is written on the back in teeny, tiny letters. Too small to read!</i><br><br>Open the <b>Field Kit</b> and use the <b>Magnifier</b>.<hr><span data-fk-tiny>Mocha's note: Table 3 sat here from 7:30 to 8:00 and NEVER left. Three marshmallow refills! — M.</span></div>`,{doc:true})}
   </div>
   ${lockHTML(1,"PROVE {E} IS INNOCENT. Officer Icicle won't listen without the facts.",[
      {id:"a1",label:"What time was {K} taken?",ph:"e.g. 6:15"},
@@ -516,6 +520,7 @@ function renderP2(){
    ${evi("SIGN-IN","Ice rink skater sign-in sheet",img("signin","sign-in sheet"))}
    ${evi("OVEN LOG","Candy Kitchen oven log",img("oven","oven log"))}
    ${evi("CHART","Comet's feeding chart, Reindeer Stables",img("feeding","feeding chart"))}
+   ${evi("SECRET NOTE","Crumpled note in Jingles' coat pocket",`<div class="statement" style="min-height:120px"><b>LOOKS BLANK... OR IS IT?</b>Elves write their biggest secrets in invisible candy-cane ink. Open the <strong>Field Kit</strong>, turn on the <strong>Blacklight</strong> and slowly move it over the paper.<br><br><span data-fk-uv style="font-family:'Courier New',monospace;font-style:normal;font-size:17px">Sneak back into the Workshop at 7:35. Don't let ANYONE see! Not even Santa's elves. — J.</span></div>`,{doc:true})}
   </div>
   <p class="sub" style="margin-top:12px">Need the map? Check the Part 1 tab. All the old evidence is still there.</p>
   ${lockHTML(2,"Find the TWO suspects who were inside Santa's Workshop when {K}'s clock smashed.",[
@@ -551,6 +556,7 @@ function renderP3(){
    ${evi("LOST & FOUND","Lost & Found report",`<div style="font-size:14.5px"><p><b>Monday:</b> {E} reports BOTH cocoa mittens missing from {E}'s cubby.</p><p><b>Who has a key to every elf's cubby?</b><br>• Santa<br>• Mrs. Claus<br>• The Mail Room elf (to deliver letters)</p><p><b>Tuesday:</b> One mitten found in the Mail Room trash bin. The other one: still missing...</p></div>`,{doc:true})}
    ${evi("LABEL","Shipping label torn off the big sack",`<div class="label-card"><b>NORTH POLE PARCEL POST</b><div class="warn">FRAGILE • THIS SIDE UP • DO NOT OPEN</div><b>FROM:</b> Mail Room, Santa's Workshop<br><br><b style="font-size:18px">DELIVER TO: THE</b>${pigWord(S.spot)}<p style="font-size:12px;color:#777;text-align:center;margin:0">Written in the Mail Room's secret sorting code</p></div>`,{doc:true})}
    ${evi("CODE CHART","Mail Room secret sorting code",`<p style="font-size:13px;margin:0 0 10px">Posted on the Mail Room wall. (Elves use it so nosy reindeer can't read the labels.)</p>${pigKey()}`,{doc:true})}
+   ${evi("PRINTS","Fingerprints on the big mail sack",`<p style="font-size:14px;margin:0 0 10px">Officer Icicle dusted the mail sack and found ONE fingerprint on the tag. Then every suspect pressed a finger on the ink pad. Open the <b>Field Kit</b>, pick <b>Fingerprints</b>, and tap two prints to compare them. Look for the same swirls!</p><div class="fk-prints"><div><span data-fk-print="whorl:4:partial"></span><b style="color:#c62828">Print on the tag</b></div><div><span data-fk-print="loop:5"></span>Jingles</div><div><span data-fk-print="whorl:4"></span>Tinsel</div><div><span data-fk-print="arch:3"></span>Pearl</div><div><span data-fk-print="tented:2"></span>Gus</div><div><span data-fk-print="double:6"></span>Sprocket</div></div>`,{doc:true})}
   </div>
   <p class="sub" style="margin-top:12px">Remember Exhibit B, the boot print? It's in the Part 1 tab.</p>
   ${lockHTML(3,"Solve the whole case. WHO kidnapped {K}, and WHERE is {K} hidden?",[
