@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Movie mad libs</title>
+<meta name="claude:search" content="A mad libs party game that writes parody movies. Players flip a retro TV to one of eight made-up channels (cozy romance, sports, thriller, creature, action, scary, kids, mystery), pick a movie, and fill in silly words from specific clues. They get a movie cover, a playable animated trailer and a six-scene plot. Also: fill in the blank story generator, movie parody maker, family word game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oleo+Script:wght@400;700&family=Nunito+Sans:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--snow:light-dark(#fff,#182338);--ink:light-dark(#2b1a22,#f6eef0);--soft:light-dark(#6a5560,#c3b7c6);--line:light-dark(#b9a5ae,#7c809c);--field:light-dark(#fff,#223050);--red:#a3182f;--link:light-dark(var(--red),color-mix(in srgb,var(--red) 35%,#fff));--gold:#ffd987}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Oleo Script",Georgia,serif;line-height:1.08;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:32px}p{margin:0}
+.in{max-width:1000px;margin:auto;padding:0 max(16px,4vw)}
+button{font:800 16px "Nunito Sans",system-ui,sans-serif;min-height:48px;padding:10px 20px;border-radius:26px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #e8a317;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:#1b2850;color:#fff;text-align:center;padding:22px 16px 0;overflow:hidden}
+.hero h1{font-size:clamp(36px,7vw,56px)}
+.hero p{font-weight:600;max-width:38ch;margin:6px auto 0;line-height:1.4}
+.room{position:relative;max-width:1000px;margin:auto;padding-top:62px}
+.room:after{content:"";position:absolute;inset:auto -50vw 0;height:46px;background:#5b3428}
+.tv{position:relative;z-index:1;width:min(100%,500px);margin:auto;background:#8a5038;border-radius:26px;padding:16px 16px 0;box-shadow:inset 0 0 0 3px #a96a49,inset 0 -10px 0 #6d3b2a}
+.tv:before,.tv:after{content:"";position:absolute;bottom:100%;left:50%;width:4px;height:58px;background:#c9c3cf;transform-origin:bottom;transform:rotate(-32deg)}.tv:after{transform:rotate(32deg)}
+.screen{position:relative;aspect-ratio:4/3;border-radius:28px/22px;overflow:hidden;background:#0d0a14;border:6px solid #2b1a22}
+.screen svg{width:100%;height:100%;display:block}
+.screen b{position:absolute;left:14px;top:10px;font-size:15px;text-align:left;line-height:1.3;color:#fff;background:#0d0a14b8;padding:5px 11px;border-radius:9px}
+.screen.fuzz:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ddd 0 2px,#555 2px 4px,#111 4px 5px);animation:fuzz .35s forwards}
+@keyframes fuzz{60%{opacity:.9;transform:translateY(-6px)}to{opacity:0}}
+.knobs{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 20px}
+.knobs button{background:#f1e6ee;color:#2b1a22;border-color:#f1e6ee;padding:8px 14px;font-size:15px}
+.feet{position:relative;z-index:1;width:min(76%,380px);margin:auto;height:30px;border-left:14px solid #2b1a22;border-right:14px solid #2b1a22}
+.prop{position:absolute;z-index:1;bottom:20px;width:150px}@media(max-width:860px){.prop{display:none}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="tree"><path fill="#1f5a49" d="M0-120Q16-84 34-76Q24-74 20-74Q32-46 50-38Q38-35 30-36Q42-10 62 0H-62Q-42-10-30-36Q-38-35-50-38Q-32-46-20-74Q-24-74-34-76Q-16-84 0-120"/><path fill="#fff" opacity=".9" d="M0-120Q16-84 34-76Q14-84 0-78Q-14-84-34-76Q-16-84 0-120M50-38Q26-48 8-38Q-14-50-50-38Q-32-46-22-66Q0-54 22-66Q32-46 50-38"/><path fill="#5b3428" d="M-7 0h14v14h-14z"/></g><g id="man"><path fill="#34344f" d="M-34 92h13v52h-13zM-17 92h13v52h-13z"/><path fill="#24614e" d="M-42 100Q-44 38-20 36Q2 36 2 100z"/><path fill="#fff" d="M-42 66h43v5h-43zM-42 76h43v5h-43z"/><path stroke="#1b4c3d" stroke-width="11" stroke-linecap="round" fill="none" d="M-16 50Q-6 76 16 73"/><circle cx="18" cy="73" r="6" fill="#c98d6b"/><circle cx="2" cy="21" r="3.5" fill="#c98d6b"/><circle cx="-15" cy="18" r="17" fill="#c98d6b"/><path fill="#3b2320" d="M-33 20Q-36-4-14-3Q2-2 2 9Q-16 6-22 20Q-26 30-33 20"/><path fill="none" stroke="#3b2320" stroke-width="2" stroke-linecap="round" d="M-9 16q3 3 6 0M-9 27q4 3 8-1"/><circle cx="-10" cy="23" r="3" fill="#b8604e" opacity=".6"/><path fill="#ffd987" d="M-28 36h27v9h-27z"/></g><g id="woman"><path fill="#34344f" d="M22 96h11v48h-11zM37 96h11v48h-11z"/><path fill="#c4213a" d="M16 108Q14 46 34 44Q56 46 56 108z"/><path fill="#8f1428" d="M42 47Q56 52 56 108H44z"/><path stroke="#a01a30" stroke-width="10" stroke-linecap="round" fill="none" d="M31 56Q16 84 1 80"/><circle cx="-1" cy="80" r="5.5" fill="#f0c3a4"/><circle cx="17" cy="29" r="3" fill="#f0c3a4"/><circle cx="33" cy="26" r="16" fill="#f0c3a4"/><path fill="#7a3a22" d="M22 13Q34 2 48 14Q60 34 52 62Q40 58 42 32Q36 20 22 13"/><path fill="none" stroke="#5a2a1a" stroke-width="2" stroke-linecap="round" d="M21 24q3 3 6 0M20 35q4 3 8 0"/><circle cx="28" cy="31" r="3" fill="#e0705f" opacity=".6"/><path fill="#7a3a22" d="M17 19Q18 6 34 8Q50 7 52 24Q36 14 17 19"/><path fill="#fff" d="M18 16Q34-6 50 16z"/><circle cx="34" cy="1" r="6" fill="#fff"/></g></defs></svg>
+<style>
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:6px max(12px,2vw);background:#1b2850;color:#fff}
+.bar a,.bar button{font:700 15px "Nunito Sans",system-ui,sans-serif;color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 12px;border:0;border-radius:10px}
+.bar a{margin-right:auto}.bar #share{background:#fff;color:#1b2850}
+dialog{border:0;padding:0;color:var(--ink);background:var(--snow)}dialog::backdrop{background:#0d0a14d9}
+#sharebox{border-radius:18px;padding:22px;width:min(92vw,380px);text-align:center}
+#sharebox .qr{background:#fff;padding:10px;width:200px;margin:14px auto;border-radius:10px}#sharebox .qr svg{display:block;width:100%;height:auto}
+#sharebox p{overflow-wrap:anywhere;font-size:15px}#sharebox .row{justify-content:center;margin-top:16px}
+#sharebox a{font-weight:800;color:inherit;text-decoration:none;border:2px solid;border-radius:26px;min-height:48px;padding:9px 20px}
+#show{margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#08060c;color:#fff;overflow:hidden}
+#show[open]{display:flex;flex-direction:column;align-items:center}
+#show>*{width:min(100%,calc((100dvh - 230px)*.9),620px)}
+#tbar{display:flex;align-items:center;gap:4px;padding:8px;width:min(100%,620px)}#tbar button{border:0;padding:0 12px;min-height:44px;font-size:15px}#tbar #tx{margin-left:auto}
+#prog{display:flex;gap:4px;padding:0 8px 8px}#prog i{flex:1;height:4px;border-radius:2px;background:#4b4456}#prog i.on{background:var(--gold)}
+#stage{position:relative;aspect-ratio:9/10;overflow:hidden;background:#000;flex:none}
+#stage>svg{position:absolute;inset:0;width:100%;height:100%;animation:fade .5s,push 9s linear forwards}
+#cap{min-height:118px;padding:14px 16px;text-align:center;font:400 clamp(22px,6vw,30px)/1.2 "Oleo Script",Georgia,serif;overflow-wrap:anywhere;text-wrap:balance;width:min(100%,620px)}
+.card{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font:400 clamp(28px,8vw,44px)/1.15 "Oleo Script",Georgia,serif;overflow-wrap:anywhere;animation:fade .5s}
+.card.ok{background:#24614e;font-size:clamp(22px,6vw,32px)}.card.end{align-content:start;padding-top:22px;font-weight:700;pointer-events:none}
+.card small{font:600 17px/1.4 "Nunito Sans",sans-serif;margin-top:12px}
+.rain b{position:absolute;top:-12%;font:800 20px "Nunito Sans",sans-serif;color:var(--gold);white-space:nowrap;animation:drop 3s linear infinite}
+.fromL{animation:fromL 1.4s ease-out both}.fromR{animation:fromR 1.4s ease-out both}.pop{animation:pop .4s 1.3s both}.hop{animation:hop .5s ease-in-out infinite alternate}.beat{animation:beat .8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes fade{from{opacity:0}}@keyframes push{to{transform:scale(1.13)}}@keyframes drop{to{top:110%}}
+@keyframes fromL{from{transform:translateX(-160px)}}@keyframes fromR{from{transform:translateX(160px)}}@keyframes pop{from{opacity:0}}@keyframes hop{to{transform:translateY(-16px)}}@keyframes beat{to{transform:scale(1.25)}}
+</style>
+<nav class="bar" aria-label="Game"><a href="https://tjones7070.github.io/detective-files/">Detective Files</a><button id="restart">Restart</button><button id="share">Share</button></nav>
+<header class="hero"><h1>Movie mad libs</h1><p>Pick a channel, pick a movie, and give us your weirdest words.</p>
+<div class="room">
+<svg class="prop" style="left:0" viewBox="0 0 150 330" aria-hidden="true"><path fill="#ffd987" d="M42 20h66l22 72H20z"/><path fill="#f2b84e" d="M88 20h20l22 72H96z"/><path fill="#c9c3cf" d="M72 92h7v222h-7z"/><ellipse cx="75" cy="318" rx="38" ry="9" fill="#c9c3cf"/></svg>
+<div class="tv"><div class="screen" id="screen"></div><div class="knobs"><button type="button" id="chdown">Channel down</button><button type="button" id="chup">Channel up</button></div></div><div class="feet"></div>
+<svg class="prop" style="right:0" viewBox="0 0 150 190" aria-hidden="true"><path fill="#6d3b2a" d="M4 128h142v14H4zM18 142h12v46H18zM120 142h12v46h-12z"/><g fill="#fff3cf"><circle cx="48" cy="52" r="15"/><circle cx="70" cy="42" r="17"/><circle cx="94" cy="50" r="15"/><circle cx="58" cy="64" r="14"/><circle cx="84" cy="64" r="15"/><circle cx="118" cy="122" r="7"/></g><path fill="#fff" d="M32 62h78l-10 66H42z"/><path fill="#c4213a" d="M32 62h14l5 66h-9zM59 62h13v66h-9zM85 62h13l-7 66h-8zM108 62h2l-10 66h-3z"/></svg>
+</div></header>
+<style>
+#make{padding-block:18px 48px}
+#plots{border:0;padding:0;margin:20px 0 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+#plots legend,label b{font-weight:800}#plots legend{padding:0;margin-bottom:8px}
+#plots label{position:relative;display:grid;align-items:center;min-height:60px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:600;line-height:1.25}
+#plots input{position:absolute;opacity:0}
+#channels{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:10px}
+#channels legend,#plots legend{font:700 28px/1.1 "Oleo Script",Georgia,serif!important;margin-bottom:12px}#channels legend{padding:0}
+#channels label{position:relative;display:block;background:var(--c);color:#fff;border-radius:12px;padding:12px 14px;cursor:pointer;line-height:1.25;font-size:15px;min-height:92px}
+#channels b{display:block;font-size:17px;margin-bottom:3px}#channels input{position:absolute;opacity:0}
+#channels label:has(:checked){box-shadow:0 0 0 3px var(--snow),0 0 0 7px var(--c)}#channels label:has(:focus-visible){outline:3px solid #e8a317;outline-offset:7px}
+#plots label:has(:checked){background:var(--red);border-color:var(--red);color:#fff}
+#plots label:has(:focus-visible){outline:3px solid #e8a317;outline-offset:2px}
+#fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px 20px}
+#fields>div{display:flex;flex-direction:column;justify-content:space-between}#fields label{display:block;font-size:16px;line-height:1.35}
+#fields span{display:flex;gap:6px;margin-top:4px}
+#fields input{flex:1;font:16px "Nunito Sans",system-ui,sans-serif;height:48px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+#fields input::placeholder{color:var(--soft);opacity:1}
+#fields button{width:48px;padding:0;border-radius:12px;color:var(--link);border-color:var(--line);display:grid;place-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-size:18px;padding-inline:28px}
+.note{color:var(--soft);font-size:15px;margin-top:8px}
+</style>
+<main><form id="make" class="in" autocomplete="off">
+<fieldset id="channels"><legend>Pick a channel</legend></fieldset>
+<div class="row" style="margin-top:18px"><button type="button" id="spin">Surprise me</button></div>
+<fieldset id="plots"></fieldset>
+<h2 style="font-size:28px">Give us your words</h2>
+<p class="note" style="margin-bottom:18px"><span id="count"></span> No peeking at the plot. Leave a blank empty and we’ll pick something ridiculous.</p>
+<div id="fields"></div>
+<div class="row"><button class="go">Make my movie</button><button type="button" id="all">Fill in the blanks</button><button type="button" id="clear">Clear</button></div>
+</form>
+<style>
+#movie{background:var(--red);color:#fff;padding-block:44px 56px;scroll-margin-top:56px}
+#movie:focus{outline:0}
+.show{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:36px;align-items:start}
+.poster{position:relative;border:10px solid #fff;aspect-ratio:2/3;overflow:hidden;background:#263a70;box-shadow:0 14px 0 -4px #6f0d1e}
+.poster svg{width:100%;height:100%;display:block}
+.poster div{position:absolute;inset:0 0 auto;padding:18px 14px;text-align:center}
+.poster h2{font-size:33px;overflow-wrap:anywhere}
+.poster i{display:block;font:600 15px/1.35 "Nunito Sans",sans-serif;margin-top:8px}
+.poster p{position:absolute;inset:auto 0 0;padding:10px;text-align:center;color:#5a1020;font:800 14px/1.3 "Nunito Sans",sans-serif;overflow-wrap:anywhere}
+.scenes h3{font-size:24px;color:var(--gold);margin:22px 0 4px}.scenes h3:first-child{margin-top:0}
+.scenes p{overflow-wrap:anywhere;max-width:62ch}
+mark{background:none;color:#fff;font-weight:800;text-decoration:underline 2px var(--gold);text-underline-offset:4px}
+#movie .go{background:#fff;color:var(--red);border-color:#fff}
+@media(max-width:680px){.show{grid-template-columns:minmax(0,1fr)}.poster{max-width:340px;width:100%;margin:auto}}
+</style>
+<section id="movie" tabindex="-1" hidden aria-label="Your movie"><div class="in show">
+<div class="poster"><svg id="cover" viewBox="0 0 400 600" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Movie cover showing the two leads"></svg><div><h2 id="title"></h2><i id="tag"></i></div><p id="cast"></p></div>
+<div><div class="scenes" id="scenes"></div>
+<div class="row"><button class="go" id="play">Play the trailer</button><button id="next">Same words, next movie</button><button id="copy">Copy the story</button><button id="again">New words</button></div></div>
+</div></section></main>
+<dialog id="sharebox" aria-label="Share this game"><h2>Share the fun</h2><div class="qr" id="qr" role="img" aria-label="QR code for this game"></div><p id="link"></p><div class="row"><a id="sms">Text it</a><button id="cplink">Copy link</button><button id="shx">Close</button></div></dialog>
+<dialog id="show" aria-label="Movie trailer"><div id="tbar"><button id="tre">Replay</button><button id="tpause">Pause</button><button id="tsnd" aria-pressed="true">Sound on</button><button id="tx">Close</button></div><div id="prog"></div><div id="stage"></div><p id="cap" aria-live="polite"></p><button id="tnext" style="border:0;width:auto">Skip ahead</button></dialog>
+<script>{
+const $=i=>document.getElementById(i),pick=a=>a[Math.floor(Math.random()*a.length)];
+/* ---- Words: every blank a story can ask for. id: [clue, examples] ---- */
+const POOL={
+hero:['A female name','Holly|Noelle|Brenda|Carol|Sheila|Ivy'],
+love:['A male name','Nick|Hunter|Doug|Chad|Gary|Jack'],
+job:['A fancy job that needs a briefcase','brand strategist|hedge fund manager|celebrity dentist|merger lawyer|luxury candle critic'],
+last:['A last name that sounds rich and a little evil','Grinchwell|Moneybags|Vanderpoop|Coldheart|Von Snoot'],
+noun:['A noun (thing): something small enough to hold in one hand','Mitten|Pickle|Turnip|Waffle|Doorknob|Spatula'],
+shop:['A thing a tiny shop might sell (we’ll add “shop”)','candle|bait|used trampoline|cheese|sock|wig'],
+adj1:['An adjective: how you feel after Thanksgiving dinner','sleepy|suspicious|emotional|festive|regretful'],
+adj2:['An adjective: how something feels when you touch it','sticky|rugged|itchy|crunchy|damp'],
+food:['A food someone brings to a potluck','meatloaf|fruitcake|nacho cheese|egg salad|gingerbread'],
+liquid:['A liquid you’d find in a fridge','gravy|maple syrup|pickle juice|eggnog|ranch dressing'],
+animal:['An animal you would not want in your kitchen','raccoon|goose|alpaca|possum|ostrich'],
+things:['A plural noun (things): what’s in your junk drawer','kazoos|rubber bands|dead batteries|soy sauce packets|coupons'],
+clothes:['One piece of clothing you’d be embarrassed to wear to school','bathrobe|fanny pack|tutu|sequin vest|cape'],
+tool:['A noun (thing): something hanging in a garage','leaf blower|plunger|rake|bungee cord|snow shovel'],
+gadget:['A noun (thing): a kitchen gadget nobody uses','salad spinner|garlic press|waffle iron|melon baller|egg timer'],
+vehicle:['A vehicle that is not cool','minivan|golf cart|riding mower|ice cream truck|scooter'],
+room:['A room in a house','basement|pantry|laundry room|guest bathroom|attic'],
+place:['A place you go to run errands','dentist’s office|car wash|dollar store|post office|gas station'],
+city:['A real city that is not very exciting','Cleveland|Boise|Toledo|Scranton|Des Moines'],
+ing:['A verb ending in -ing: something people do on vacation','snorkeling|yodeling|karaoke singing|line dancing|napping'],
+power:['A useless talent ending in -ing','folding fitted sheets|whistling through one nostril|finding parking|guessing people’s shoe sizes'],
+dance:['A dance move','chicken dance|moonwalk|worm|robot|macarena'],
+sport:['A playground game','dodgeball|kickball|tag|hopscotch|tetherball'],
+body:['A body part you can point to in public','elbow|left eyebrow|kneecap|chin|big toe'],
+smell:['Something that smells terrible (two or three words)','old gym socks|warm tuna|a wet dog|forgotten milk|a school bus'],
+sound:['A silly sound effect','boing|kerplunk|splat|honk|gurgle'],
+say:['Something your parents always say','We have food at home|Who left the lights on|Don’t make me turn this car around|Because I said so'],
+wow:['Something you’d yell after stubbing your toe (keep it clean)','Yowza|Great gravy|Jingle bells|Good heavens|Son of a biscuit'],
+num:['A number bigger than 2','3|12|47|600|9,000']};
+
+/* ---- Channels. color, narrator rating card, joke review, sign-off, chords ---- */
+const CH={
+cozy:{n:3,name:'The Cozy Channel',what:'Small towns, big sweaters',c:'#a3182f',card:'This preview is approved for anyone who owns matching pajamas',q:'I laughed. I cried. I spilled my {liquid}.',end:'Coming this Christmas. And every Christmas. All day long.',ch:[[262,330,392,523],[220,262,330,440],[175,220,262,349],[196,247,294,392]],ms:230},
+sport:{n:12,name:'Big Game TV',what:'Underdogs and slow claps',c:'#a34408',card:'This preview is approved for anyone who has ever high-fived a stranger',q:'I stood up and slow-clapped. Alone. In my {room}.',end:'Coming this season. Leave it all on the field. Then please clean the field.',ch:[[196,294,392,494],[196,294,392,494],[262,330,392,523],[294,370,440,587]],ms:190},
+gasp:{n:27,name:'The Gasp Network',what:'Drama, secrets, dramatic turns',c:'#74296f',card:'This preview is approved for anyone who reads other people’s mail',q:'I gasped so hard I swallowed {a:noun}.',end:'Based on a true story. The true part is the {food}.',ch:[[220,262,330,415],[175,220,262,349],[147,220,294,349],[165,208,247,330]],ms:270},
+beast:{n:41,name:'The Creature Channel',what:'Giant things, tiny budgets',c:'#1c6245',card:'This preview is approved for all audiences, except scientists',q:'The special effects cost {num} dollars, and it shows.',end:'Coming this summer. Bring {a:tool}.',ch:[[147,175,220,294],[139,175,208,277],[147,175,220,294],[131,165,196,262]],ms:210},
+boom:{n:58,name:'Kaboom! Movies',what:'Explosions and one-liners',c:'#96280f',card:'This preview contains running in slow motion',q:'More explosions than my last {food}.',end:'This summer. No refunds.',ch:[[147,220,294,349],[147,220,294,349],[117,175,233,294],[131,196,262,330]],ms:165},
+spook:{n:66,name:'The Shiver Channel',what:'Creaky doors, bad decisions',c:'#3d3a80',card:'This preview is approved for anyone who checks behind the shower curtain',q:'I slept with the lights on, and {a:tool}.',end:'Coming at midnight. Or 8:30, if that’s too late.',ch:[[220,262,311,440],[208,247,311,415],[220,262,311,440],[165,208,247,330]],ms:320},
+kids:{n:74,name:'Zip Zap Kids',what:'Superheroes and talking pets',c:'#0b6296',card:'This preview is approved for kids, and for grown-ups who had a snack',q:'Best movie ever! I ate {num} snacks.',end:'Coming Saturday morning. Wear your pajamas.',ch:[[262,330,392,523],[349,440,523,698],[294,370,440,587],[196,247,294,392]],ms:180},
+clue:{n:88,name:'The Clue Channel',what:'Fancy crimes, fancier hats',c:'#75500c',card:'Everyone watching this preview is a suspect',q:'I solved it in {num} minutes. I was wrong.',end:'Coming soon. Trust no one. Especially the {animal}.',ch:[[220,262,330,440],[196,233,294,392],[175,220,262,349],[165,208,247,330]],ms:290}};
+
+/* ---- Stories. s: six scenes. tr: trailer lines. look: see C ----
+   {x} word, {X:x} capitalised, {a:x} "a word", {A:x} "A word" */
+const P={
+home:{ch:'cozy',name:'Save the family shop',titles:['A Very {X:adj1} Homecoming','Christmas in {X:noun} Falls','The {X:shop} Before Christmas'],
+tag:'The city had everything. Except {things}.',s:[
+['The big city','{hero} is a high-powered {job} with no time for Christmas, or {ing}, or feelings. Then the phone rings. The family {shop} back in {X:noun} Falls will close on Christmas Eve unless somebody raises ${num}.'],
+['The meet-cute','{hero} steps off the bus in impractical shoes and collides with {love}, {a:adj2} widowed local in flannel who is carrying a tray of {food}. “{wow}!” cries {hero}, now covered in {liquid}. Their eyes meet. Their eyes stay met for an uncomfortably long time.'],
+['The montage','{hero} hates it here. But then there is {ing}. There is a tree lot. There is {a:animal} in a scarf. Somehow, after exactly one afternoon, {hero} has forgotten how email works.'],
+['The almost kiss','While hanging {things} in the town square, {love} gently brushes some {food} off {hero}’s {body}. They lean in. They are {adj1}. Then a wise old man who is definitely Santa coughs loudly.'],
+['The misunderstanding','{love} overhears half of one phone call and learns that {hero}’s firm works for {X:last} Industries, which plans to turn the {shop} into luxury condos. “I thought you were different,” whispers {love}, and drives off at 11 miles per hour in a red truck.'],
+['Christmas Eve','{hero} quits by text and runs through the snow. The whole town shows up with {num} {things} and saves the {shop}. {hero} and {love} finally kiss, closed-mouthed, for two seconds. It starts snowing. It was already snowing. It snows more.']],
+tr:{open:'{hero} had it all. The city. The career. The title of {job}.',place:'Then she went home to {X:noun} Falls, to save the family {shop}.',meet:'He owned one shirt. It was flannel.',rain:['ing','food','things'],tease:'Will they finally kiss? No. It has only been an hour.',bad:'But {X:last} Industries has other plans. Mostly condos.'}},
+royal:{ch:'cozy',name:'The secret royal',titles:['A Crown for {hero}','The Prince of {X:noun}ovia','My {X:adj2} Royal Christmas'],
+tag:'Royalty has never smelled so much like {food}.',s:[
+['The big city','{hero}, an exhausted {job}, wins a free trip to {X:noun}ovia, a tiny European kingdom where everyone has a British accent and the main export is {things}.'],
+['The meet-cute','Lost in the palace gardens, {hero} spills {liquid} on a stranger’s {body}. “{wow}!” says the stranger, who is brushing {a:animal} and claims to be Just {love}, a humble stable hand with perfect teeth and {num} medals.'],
+['The montage','{love} shows {hero} the simple life: {ing} by moonlight, a Christmas market, and a visit to the village {shop}. An orphan gives {hero} some {food}. Nobody asks where the orphan came from.'],
+['The almost kiss','{love} teaches {hero} to waltz in an empty ballroom. “You are not like the other {job}s,” says {love}. They lean in, looking {adj1}. A butler enters to announce that the {food} is ready.'],
+['The misunderstanding','At the Christmas Ball, a trumpet sounds, and Just {love} is introduced as heir to the throne, engaged to the icy Duchess {X:last}. {hero} drops an entire tray of {things} and flees in a borrowed gown.'],
+['Christmas Eve','{love} stops the royal carriage, kneels in {adj2} snow, and gives up the crown. The Queen reveals that the law was changed {num} minutes ago, so never mind. They kiss. {A:animal} weeps. {hero} is now in charge of a country.']],
+tr:{open:'{hero} was a {job}. She had never met a prince. She had barely met her neighbors.',place:'Then she won a trip to the tiny kingdom of {X:noun}ovia.',meet:'He said he was a stable hand. He had a crown.',rain:['ing','food','things'],tease:'Will they finally kiss? No. The butler is still in the room.',bad:'But Duchess {X:last} already ordered the wedding {things}.'}},
+fake:{ch:'cozy',name:'The fake fiancé',titles:['Faking It for Christmas','Engaged to {A:job}','{num} Days to Fall for {love}'],
+tag:'The ring was fake. The {food} was real.',s:[
+['The big city','{hero}, a single {job}, has told the family about a serious relationship that does not exist. Grandma is thrilled. Grandma has already knitted {num} matching {things}.'],
+['The meet-cute','Desperate, {hero} makes a deal with {love}, the {adj2} owner of the {shop} next door: pretend to be engaged until New Year’s, with no feelings allowed. They shake on it. A spark is felt in the {body}.'],
+['The montage','In {X:noun} Falls the family tests the couple with competitive {ing}, a cookie-decorating war, and matching pajamas. {love} charms everyone, including Uncle {X:last}, who has not smiled since the incident with the {animal}.'],
+['The almost kiss','“{wow}, there’s only one bed!” says {hero}, in an inn with {num} empty rooms. They stay up all night sipping {liquid} by the fire and sharing {adj1} childhood memories. The fire crackles. So does the {food}.'],
+['The misunderstanding','{hero}’s ex arrives in a very expensive coat and finds the written contract, which was left on top of the piano for some reason. Grandma gasps. The {animal} gasps. {love} leaves in the snow without a hat.'],
+['Christmas Eve','{hero} interrupts the town pageant and grabs the microphone. “The engagement was fake, but my feelings are {adj1}!” {love} steps out from behind a pile of {things} with a real ring. Grandma knew the whole time.']],
+tr:{open:'{hero} told her family she was engaged. There was just one problem.',place:'So she went to {X:noun} Falls with a fake fiancé.',meet:'The ring was fake. The spark in her {body} was not.',rain:['ing','food','things'],tease:'Will they finally kiss? No. Grandma just walked in.',bad:'But an ex in an expensive coat knows the truth.'}},
+bake:{ch:'cozy',name:'The baking contest',titles:['Love at First {X:food}','The Great {X:noun} Falls Bake-Off','Whisked Away by {love}'],
+tag:'Two rivals. One oven. Too much {liquid}.',s:[
+['The big city','{hero}, {a:adj1} {job} who has never cooked anything, is mistakenly entered in the {X:noun} Falls Christmas Bake-Off. The prize is ${num} and the honor of lighting the tree.'],
+['The meet-cute','{hero} reaches for the last bag of flour at the {shop}. So does {love}, reigning champion and {adj2} single parent. The bag explodes. “{wow}!” they say together, white as ghosts and instantly in love, though it will take 80 minutes to notice.'],
+['The montage','Forced to share a kitchen, the rivals bond over {a:gadget} and a secret family recipe for {food}. The secret ingredient is love. The other secret ingredient is {liquid}.'],
+['The almost kiss','{love} has frosting on one {body}. {hero} reaches over to wipe it off, slowly, for what feels like {num} minutes. They lean in. The oven timer dings. {A:animal} has eaten the {things}.'],
+['The misunderstanding','Somebody has sabotaged {love}’s {food}, and {hero} is found holding the {gadget}. Nobody suspects Mayor {X:last}, even though Mayor {X:last} is laughing and rubbing both hands together.'],
+['Christmas Eve','The {animal} exposes the mayor. {hero} forfeits the final and bakes {love} {a:adj2} apology {food}. The judges cry. The power goes out, so the whole town lights candles. They kiss, and {hero} buys the {shop} without looking at a single financial statement.']],
+tr:{open:'{hero} was a {job} who had never cooked anything. Not even toast.',place:'Then she accidentally entered the {X:noun} Falls Bake-Off.',meet:'He was her rival. He was covered in {liquid}.',rain:['food','gadget','things'],tease:'Will they finally kiss? No. The oven timer just went off.',bad:'But Mayor {X:last} will do anything to win.'}},
+
+team:{ch:'sport',name:'The underdog team',titles:['The Mighty {X:things}','Remember the {X:animal}s','{X:sport} Season'],
+tag:'They had no money, no skill, and one {tool}.',s:[
+['The worst team ever','The {city} {X:animal}s have lost {num} {sport} games in a row, including one they weren’t playing in. Their uniforms are {clothes}s. Their gym smells like {smell}.'],
+['The new coach','Enter Coach {hero}, a former {job} who has never seen {a:sport} game. “{wow}! Is that the ball?” she asks. Assistant coach {love} puts his {adj2} face in his hands.'],
+['The training montage','They run stairs. They chase {a:animal}. They carry each other up a hill while drinking raw {liquid}. For reasons nobody explains, they practice with {a:tool}, and it works.'],
+['The rich rivals','Across town, the {X:last} Academy team has gold-plated {things} and a private jet. Their captain walks up in slow motion and says, “Nice {clothes}.” It is the meanest thing anyone has ever said.'],
+['The halftime speech','Down by {num}, the team is {adj1}. Coach {hero} climbs on a bench. “My father once told me something I’ll never forget,” she says. “{say}.” There is a long silence. Then {love} starts a slow clap.'],
+['The final second','One second on the clock. The smallest player closes both eyes, does the {dance}, and scores with one {body}. The crowd storms the field. Somebody dumps a cooler of {liquid} on the coach. They lost by one, but they won at friendship.']],
+tr:{open:'The {city} {X:animal}s had lost {num} games in a row.',place:'Their gym smelled like {smell}. Their hopes smelled worse.',meet:'Coach {hero} knew nothing about {sport}. He knew slightly less.',rain:['sport','liquid','things'],tease:'Can they win the big game? Can they even find the big game?',bad:'But the {X:last} Academy team has matching bags.'}},
+champ:{ch:'sport',name:'The champ’s comeback',titles:['{X:body} of a Champion','{hero}: One Last Match','The {X:adj2} Comeback'],
+tag:'She retired. Her {body} did not.',s:[
+['The has-been','{num} years ago, {hero} was the {sport} champion of the world. Now she works at the {place}, where nobody recognizes her, except {a:animal} who hangs around by the door.'],
+['The challenge','Undefeated champ “The {X:tool}” {X:last} goes on live TV and calls {hero} “{a:adj1} old bowl of {food}.” She drops her {gadget}. The room gasps. She is coming out of retirement.'],
+['The grumpy trainer','She finds her old trainer, {love}, living in {a:vehicle} and coaching pigeons. “I don’t train people anymore,” he growls. Then he sees her famous {body}, sheds one tear, and hands her {a:clothes}.'],
+['The training montage','She punches a frozen {food}. She pulls {a:vehicle} through the snow with her teeth. She runs up the steps of the {place}, raises both arms, and has to sit down for a while.'],
+['The doubt','The night before the match, {hero} can’t sleep. “What if I lose?” she asks. {love} stares out the window and says the wisest thing he knows: “{say}.” It does not help, but it is nice.'],
+['The big match','Round {num}. {X:last} lands a hit and there is a loud {sound}. {hero} falls in slow motion. The crowd chants her name. She rises, yells “{wow}!”, and wins with the forbidden {dance}. She calls for {love}. He is getting a snack.']],
+tr:{open:'{num} years ago, {hero} was the greatest {sport} player alive.',place:'Now she works at the {place}.',meet:'Her old trainer. Her only hope. He lives in {a:vehicle}.',rain:['food','sound','dance'],tease:'Does she still have what it takes? What does it take? Nobody wrote it down.',bad:'But “The {X:tool}” {X:last} has never lost. Or smiled.'}},
+pup:{ch:'sport',name:'There’s an animal on the team',titles:['Air {X:animal}','{X:animal} in the Outfield','Most Valuable {X:animal}'],
+tag:'Nothing in the rulebook says {a:animal} can’t play {sport}.',s:[
+['The new kid','{hero} just moved to {city}, where she has no friends and one {adj2} ball. Behind the {place}, she meets a lonely {animal} wearing {a:clothes}.'],
+['The discovery','She throws the ball. The {animal} hits it with one {body} and it flies {num} miles. “{wow}!” says {hero}. The {animal} says “{sound},” which means “I have been waiting my whole life for this.”'],
+['The tryout','{love}, the {adj1} coach, flips through the entire rulebook. “Well,” he says, “it doesn’t say {a:animal} CAN’T play.” Everyone looks at the one lawyer in the stands. The lawyer shrugs.'],
+['The winning streak','The team wins {num} games in a row. The {animal} is on cereal boxes. The {animal} has a shoe deal. The {animal} does the {dance} after every point and has started signing autographs in {liquid}.'],
+['The owner returns','Then Mr. {X:last} arrives in {a:vehicle}, waving a piece of paper. The {animal} belongs to him, and he wants it back for his circus of {things}. {hero} has to say goodbye in the rain. She tells it to go. It does not go. She says “{say}.” It goes.'],
+['The championship','The final minute. All is lost. Then, through the fog, {a:sound}. The {animal} bursts through a paper banner, scores, and is hugged by everyone. {X:last} trips into a tub of {food}. The judge asks the {animal} where it wants to live. It points at {hero} with its {body}.']],
+tr:{open:'{hero} was the new kid in {city}. She had no friends and no team.',place:'Then, behind the {place}, she met {a:animal}.',meet:'He was the coach. He had read the rulebook. He was very confused.',rain:['sport','sound','dance'],tease:'Is this even allowed? The lawyer shrugged.',bad:'But Mr. {X:last} wants his {animal} back.'}},
+
+neigh:{ch:'gasp',name:'The too-perfect neighbor',titles:['The Neighbor Brought {X:food}','Too Close for {X:food}','She Knows About the {X:things}'],
+tag:'Good fences make good neighbors. She bought {a:tool}.',s:[
+['The perfect life','{hero}, {a:job}, has a perfect house on {X:noun} Lane, a perfect husband named {love}, and a perfect kitchen island nobody ever cooks on. What could possibly go wrong?'],
+['The new neighbor','A smiling woman named Candace {X:last} moves in next door and brings over a warm {food}. “{wow}, what a lovely {room}!” she says. She has not been shown the {room}.'],
+['The first clue','Soon Candace has the same haircut. Then the same {vehicle}. Then the same {clothes}. {hero} tells {love}, who says, “Honey, you’re just {adj1}.” {love} has never been right about anything.'],
+['The investigation','{hero} goes to the library and types “CANDACE EVIL??” into a computer. {num} newspaper articles pop up at once. Behind her, somebody slowly sips {liquid}.'],
+['The confrontation','During a thunderstorm, {hero} sneaks into the house next door and finds a wall covered in photos of her own {body}, all connected with red string and {things}. The door creaks: {sound}. “I made you {a:food},” says Candace.'],
+['The twist','They chase each other around a kitchen island {num} times. {hero} grabs {a:gadget}. Candace slips on {adj2} {food} and is taken away by one police officer. Peace at last. Then a new neighbor moves in. It is {a:animal}. It has the same haircut.']],
+tr:{open:'{hero} had the perfect house, the perfect job, and the perfect kitchen island.',place:'Then somebody moved in next door on {X:noun} Lane.',meet:'Her husband noticed nothing. He has never noticed anything.',rain:['food','sound','things'],tease:'Is she just being friendly? Then why does she have your {clothes}?',bad:'Candace {X:last} knows what’s in your {room}.'}},
+twin:{ch:'gasp',name:'The evil twin',titles:['My Twin Stole My {X:vehicle}','{hero} Versus {hero}','Double {hero}'],
+tag:'Same face. Different {clothes}.',s:[
+['The wedding day','{hero} is about to marry {love}, the {adj1} heir to the {X:last} {food} fortune. Then a stranger in huge sunglasses gets out of {a:vehicle}. She has the same face. She has better hair.'],
+['The family secret','“{wow},” gasps Mother, dropping her glass of {liquid}. “You have a twin. I left her at {a:place} in {city}. I kept meaning to go back.”'],
+['The switch','That night the evil twin locks {hero} in the {room} with only {a:gadget} and {num} {things}. By morning she is wearing {hero}’s {clothes} and being rude to the caterers.'],
+['Nobody notices','{love} suspects nothing, even though his bride now has an eye patch and laughs at thunder. Only the family {animal} knows the truth. It says “{sound}.” Nobody listens to it. Nobody ever has.'],
+['The escape','{hero} breaks out using {a:tool} and a trick she learned from {power}. She runs {num} miles in a torn gown and arrives just as the priest says, “Speak now.”'],
+['The twist','“She’s the fake!” yell both brides. To find the real one, {love} asks a question only {hero} could answer: “What do you always say?” “{say},” she whispers. The twin faints into the {food}. Then the doors open. There is a THIRD one.']],
+tr:{open:'{hero} was about to marry the heir to {a:food} fortune.',place:'Then somebody showed up with her exact face.',meet:'He couldn’t tell them apart. One of them had an eye patch.',rain:['food','sound','things'],tease:'Which one is the real {hero}? Ask the {animal}. Nobody ever asks the {animal}.',bad:'She has your face. She has your {vehicle}.'}},
+
+storm:{ch:'beast',name:'The animal tornado',titles:['{X:animal}nado','{X:animal}nado {num}: The {X:adj2} One','Cloudy With a Chance of {X:animal}'],
+tag:'The forecast calls for {animal}s.',s:[
+['The warning','Weather scientist {hero} stares at a blinking screen in {city}. “That’s impossible,” she says, taking off her glasses. “It’s not raining water. It’s raining {animal}s.”'],
+['Nobody listens','She warns Mayor {X:last}, who refuses to cancel the town’s {X:food} Festival. “We’ve got {num} tourists and a parade,” he says. Behind him, {a:animal} sails past the window with a loud {sound}.'],
+['The ex-husband','Only one man can help: {love}, her {adj2} ex-husband, who now lives on a boat that is parked at the {place}. He opens the door in {a:clothes}. “I knew you’d come,” he says. “I heard the {animal}s.”'],
+['The attack','The tornado hits downtown. It takes the bank. It takes {a:vehicle}. It takes one man’s sandwich. “{wow}!” yells an extra who is clearly looking at the camera.'],
+['The science','{hero} draws a circle on a whiteboard. “If we throw enough {things} into the center, the {animal}s will cancel out.” “That’s just crazy enough to work,” says {love}, who did not pass science.'],
+['The finale','{love} drives {a:vehicle} straight up into the storm, holding {a:tool} over his head and shouting, “{say}!” Everything explodes. {animal}s float gently to the ground. {hero} and {love} remarry on the spot. Far away, one cloud goes “{sound}.”']],
+tr:{open:'She was a scientist. She had glasses. She took them off.',place:'The sky over {city} was full of {animal}s.',meet:'Her ex-husband. He lives on a boat. The boat is at the {place}.',rain:['animal','sound','things'],tease:'Can science stop it? No. But {a:tool} might.',bad:'But Mayor {X:last} will not cancel the {X:food} Festival.'}},
+alien:{ch:'beast',name:'The alien invasion',titles:['They Came for Our {X:things}','Invasion of the {X:adj2} People','It Came From {X:city}'],
+tag:'They come in peace. They leave with your {food}.',s:[
+['Lights in the sky','{hero} works the night shift at the {place} just outside {city}. At 3 a.m. the lights flicker, the radio plays “{sound},” and a flying saucer shaped like {a:gadget} lands on her {vehicle}.'],
+['First contact','A door opens. Out steps {a:adj2} green creature with {num} eyes, wearing {a:clothes}. It raises one {body} and says, “Take us to your {food}.”'],
+['The believer','No one believes her except {love}, a local man in a foil hat who has been right about this for {num} years and is being extremely {adj1} about it.'],
+['The experts arrive','General {X:last} rolls in with tanks and one plan: “Hit it with everything we’ve got.” They hit it with everything they’ve got. The aliens applaud. They thought it was a show.'],
+['The weakness','{hero} spills {liquid} on an alien by accident. It shrieks “{wow}!” and shrinks to the size of {a:noun}. “That’s it!” cries {love}. “Everybody get to the fridge!”'],
+['The peace treaty','The town surrounds the ship with garden hoses of {liquid}. But {hero} steps forward. “They’re not invading,” she says. “They’re lonely.” She teaches them {ing}. They leave in peace. They take {num} {things} and {a:animal}, and nobody complains.']],
+tr:{open:'{hero} worked the night shift at the {place}. Nothing ever happened there.',place:'Then something landed on her {vehicle}.',meet:'He wore a foil hat. He had been right all along.',rain:['food','sound','things'],tease:'What do they want? Mostly {food}.',bad:'But General {X:last} has a plan. It is a bad plan.'}},
+
+heist:{ch:'boom',name:'One last heist',titles:['The {city} Job','{X:hero}’s {num}','Gone in {num} {X:vehicle}s'],
+tag:'One vault. One night. One {vehicle}.',s:[
+['The retirement','{hero}, the greatest thief in the world, has left the life of crime to run a quiet {shop}. Then {love} walks in, wearing sunglasses indoors. “One last job,” he says. She says no {num} times. Then she says yes.'],
+['The target','Billionaire {X:last} keeps the world’s most valuable {noun} in a vault under a casino in {city}. It is guarded by lasers, {num} cameras, and {a:adj2} {animal} named Kevin.'],
+['The crew','They put together a team: a hacker who types very loudly, a driver who only drives {a:vehicle}, and an acrobat whose one skill is {power}. They walk toward the camera in a line. Something blows up behind them. Nobody knows what.'],
+['The plan','“It’s simple,” says {hero}, pointing at a model made of {things}. “We go in through the {room}, dressed as people delivering {food}. We have exactly 90 seconds.” It takes her nine minutes to explain.'],
+['It goes wrong','An alarm sounds: {sound}! {hero} slides under the lasers doing the {dance}. {love} holds off {num} guards with {a:tool}. “{wow}!” he yells. “They know about the {food}!”'],
+['The double twist','{X:last} opens the vault. Empty! He opens his own coat. Also empty! The crew is already on a beach, sipping {liquid}. {hero} looks at the camera, lowers her sunglasses, and says, “{say}.” Something explodes.']],
+tr:{open:'{hero} was the greatest thief in the world. She got out.',place:'Then somebody told her about a vault in {city}.',meet:'He wears sunglasses indoors. He has walked into {num} doors.',rain:['vehicle','sound','things'],tease:'Will the plan work? It involves {food}. So, no.',bad:'But billionaire {X:last} has lasers. And {a:animal} named Kevin.'}},
+rock:{ch:'boom',name:'The giant asteroid',titles:['{X:food} Impact','Asteroid: {X:city}','The Day the {X:food} Fell'],
+tag:'It’s the size of Texas. It’s shaped like {food}.',s:[
+['The countdown','NASA spots an asteroid the size of Texas and the shape of {food}. It will hit {city} in {num} hours. “Oh dear,” says a man with a clipboard. That is his only line.'],
+['The only one','There is just one person who can stop it: {hero}, who was thrown out of astronaut school for {power}. They find her at the {place}, fixing {a:vehicle}. “I’m listening,” she says, without turning around.'],
+['The co-pilot','She is paired with {love}, a by-the-book pilot who smells like {smell}. They hate each other. They are strapped into two chairs that are touching.'],
+['The launch','The whole world watches on TV. A child holds {a:noun}. A grandfather salutes {a:animal}. The rocket takes off with a mighty {sound}. {love} has left his {clothes} on the launchpad.'],
+['The wire','On the asteroid, {hero} opens the bomb. Inside: one red wire, one blue wire, and some {liquid}. “Which one?” she yells. Mission Control panics. Director {X:last} whispers, “{say}.” She cuts the red one.'],
+['The explosion','They leap away in slow motion, holding hands and {a:tool}. KABOOM. Tiny bits of {food} fall gently on {city}. People cheer in {num} languages. {hero} walks out of the smoke and says, “{wow}.” The credits roll over a guitar solo.']],
+tr:{open:'Scientists found something in the sky. It was shaped like {food}.',place:'It will hit {city} in {num} hours.',meet:'He was the pilot. He smelled like {smell}.',rain:['food','sound','animal'],tease:'Red wire or blue wire? The manual is in the {vehicle}.',bad:'Mission Control has {num} seconds. And Director {X:last} is on a break.'}},
+
+haunt:{ch:'spook',name:'The haunted house',titles:['The Thing in the {X:room}','{X:sound}: A Ghost Story','Do Not Open the {X:room}'],
+tag:'Something in the {room} smells like {smell}.',s:[
+['The bargain','{hero} and {love} buy a giant old mansion for only ${num}. “Why so cheap?” asks {love}. The realtor, Ms. {X:last}, laughs for a full minute and drives away in {a:vehicle}.'],
+['The first night','At midnight they hear it, coming from the {room}: “{sound}.” “Probably just the pipes,” says {love}. The house has no pipes. In the morning, all the {things} are stacked in a pyramid.'],
+['The bad decision','The lights go out. “Let’s split up,” says {love}, who has seen no movies. {hero} goes to the {room} with {a:tool}. {love} goes to the attic in {a:clothes}. The {animal} goes to a hotel.'],
+['The old book','{hero} finds a dusty diary. A hundred years ago, old Mr. {X:last} vanished in this very house while eating {food}. The last page says only, “{say}.” The page is {adj2}.'],
+['The ghost','A pale shape floats out of the wall, dripping {liquid}. “{wow}!” screams {love}, and he hides behind {hero}. The ghost lifts one glowing {body}, points at the {room}, and moans, “{X:food}…”'],
+['The secret','{hero} opens the wall of the {room} and finds one very old {food}. The ghost sighs, takes a bite, does the {dance}, and is finally at peace. Everyone is {adj1}. They live there happily. But that night, from the {vehicle}: “{sound}.”']],
+tr:{open:'{hero} found the perfect house. It cost ${num}.',place:'Nobody told her about the {room}.',meet:'He said it was just the pipes. There are no pipes.',rain:['sound','things','food'],tease:'Should they split up? No. Are they going to? Yes.',bad:'Something is awake. And it wants {food}.'}},
+swamp:{ch:'spook',name:'The monster at camp',titles:['The {X:adj2} Thing of Camp {X:noun}','Camp {X:noun}: Night of the {X:sound}','It Smelled Like {X:smell}'],
+tag:'You’ll smell it before you see it.',s:[
+['Welcome to camp','{hero} and {love} are the new counselors at Camp {X:noun}, which has been closed for {num} years for reasons written on a sign that is covered in moss. “I’m sure it’s fine,” says {love}.'],
+['The campfire story','Around the fire, old Groundskeeper {X:last} tells the legend of the {X:adj2} Thing: half man, half {animal}, all {food}. “It only comes out,” he whispers, “when somebody is {ing}.” Everyone looks at {love}.'],
+['The missing snacks','By morning the camp is out of {food}. There are giant footprints, a trail of {liquid}, and a smell like {smell}. The camp’s only phone goes “{sound}” and dies.'],
+['The chase','{hero} runs through the woods. The Thing walks slowly. The Thing is somehow right behind her. She trips on nothing. She hides in {a:vehicle}. It won’t start. It has never started.'],
+['The trap','They set a trap with {a:tool}, {num} {things}, and {love} dressed as {a:animal}. “Why me?” he asks. The bushes rustle. “{wow},” he says, very quietly.'],
+['The unmasking','The Thing steps into the light. It takes off its head. It’s Groundskeeper {X:last}, in a suit made of {things}! “I just wanted to be invited to {ing},” he sobs. They hug. He is {adj1}. Then they see, across the lake, the real one. It waves its {body}.']],
+tr:{open:'Camp {X:noun} has been closed for {num} years.',place:'There was a sign. Nobody read the sign.',meet:'He was a counselor. He said it was probably just a bear.',rain:['sound','food','things'],tease:'What’s that smell? It’s {smell}.',bad:'It is half man, half {animal}, and all {food}.'}},
+
+cape:{ch:'kids',name:'The useless superhero',titles:['Captain {X:noun}','The Amazing {X:animal} Girl','{hero} Saves {X:city}'],
+tag:'With great power comes a great {clothes}.',s:[
+['An ordinary day','{hero} is a regular kid from {city} until she is bitten by a glowing {animal} on a field trip to the {place}. “{wow}!” she says. The {animal} says sorry.'],
+['The power','The next morning she wakes up with an incredible power: {power}. That’s it. That’s the whole power. She makes a costume out of {a:clothes} and names herself Captain {X:noun}.'],
+['The sidekick','Her best friend {love} wants to help. He has no powers, but he does have {a:vehicle}, {num} walkie-talkies, and a sandwich. “Every hero needs a sandwich,” he says. He is right.'],
+['The villain','High in a tower shaped like {a:gadget}, Professor {X:last} unveils an evil machine that will turn every playground into {food}. He laughs for so long that he needs some {liquid}.'],
+['All seems lost','Captain {X:noun} charges in and is instantly stuck in {adj2} {food}. “Your power is useless!” cackles {X:last}. She feels {adj1}. Then she remembers what her mom always says: “{say}.”'],
+['The big save','The machine has one weakness, and it is {power}! She does it. Nobody has ever done it better. The machine goes “{sound}” and explodes into {num} {things}. The city cheers. The mayor gives her a medal. {love} eats the sandwich.']],
+tr:{open:'{hero} was a regular kid from {city}.',place:'Then she was bitten by a glowing {animal}.',meet:'He was her sidekick. He brought a sandwich.',rain:['sound','food','things'],tease:'Her superpower is {power}. That’s it. That’s the power.',bad:'But Professor {X:last} wants to turn every playground into {food}.'}},
+mayor:{ch:'kids',name:'The talking pet for mayor',titles:['Vote {X:animal}','Mayor {X:animal} Goes to Town','{X:animal} for President (of {X:city})'],
+tag:'Finally, a leader who eats {things}.',s:[
+['The big secret','{hero} finds {a:animal} in her {room}, wearing her dad’s {clothes} and drinking {liquid} from the carton. “{wow},” says the {animal}. “This is awkward. Hi. I’m Steve.”'],
+['The problem','Mean Mayor {X:last} is going to bulldoze the park and build {num} parking lots. Nobody in {city} is brave enough to run against him. Steve puts down the {liquid}. “I’ll do it,” he says.'],
+['The campaign','{hero} and her brother {love} teach Steve to shake hands, kiss babies, and stop eating the {things}. His slogan is “{say}.” Grown-ups cry when they hear it.'],
+['The debate','On live TV the mayor says, “My opponent is {a:animal}.” The crowd gasps. Steve leans into the microphone. “And my opponent,” he says, “smells like {smell}.” The crowd goes wild.'],
+['The scandal','The next day the newspapers show Steve doing the {dance} on top of {a:vehicle}, covered in {food}. He is losing by {num} votes. He is {adj1}. He goes to live under the {place}.'],
+['Election night','{hero} finds him. “You’re not just {a:animal},” she says. “You’re OUR {animal}.” He wins by one vote. It was his own. The park is saved, and every Friday is now {X:food} Day. The end. Steve is still the mayor.']],
+tr:{open:'{hero} found {a:animal} in her {room}. It could talk.',place:'It had a few ideas about {city}.',meet:'Her brother ran the campaign. He was seven.',rain:['things','food','sound'],tease:'Can {a:animal} be mayor? We looked it up. Yes.',bad:'But Mayor {X:last} plays dirty. And he smells like {smell}.'}},
+
+manor:{ch:'clue',name:'Whodunit at the manor',titles:['The {X:last} Manor Mystery','Who Stole the {X:food}?','Death by {X:food} (He’s Fine)'],
+tag:'Six guests. One storm. No {food}.',s:[
+['The invitation','Detective {hero} is invited to {X:last} Manor for a dinner party with {num} strangers. There is a storm. The bridge is out. The butler, {love}, is wearing {a:clothes} and says that is normal.'],
+['The crime','The lights go out. There is {a:sound}, a scream, and a smell like {smell}. When the lights come back on, Lord {X:last}’s priceless golden {noun} is gone, and he has fainted into the {food}.'],
+['The suspects','“Nobody leaves,” says {hero}. She questions a colonel with {adj2} hands, a countess hiding {num} {things}, and a man who claims he was in the {room} {ing} the entire time.'],
+['The clue','Under the rug she finds one drop of {liquid} and a single {animal} hair. She holds them up to the light. “{wow},” she says. “Of course.” She does not explain. She will not explain for an hour.'],
+['The wrong answer','She accuses the colonel. It’s not the colonel. She accuses the countess. It’s not the countess. She accuses a lamp. {love} brings everyone more {liquid} and looks very {adj1}.'],
+['The big reveal','{hero} gathers everyone in the {room} and paces for {num} minutes. “The thief used {a:gadget},” she says, “and escaped in {a:vehicle}. It was… the {animal}!” The {animal} pulls off a mask. It is another, smaller {animal}. “I’d have gotten away with it, too,” it says.']],
+tr:{open:'{num} strangers. One storm. One very fancy dinner.',place:'Welcome to {X:last} Manor.',meet:'He was the butler. He said {a:clothes} was normal.',rain:['sound','food','things'],tease:'Who did it? She knows. She will explain in an hour.',bad:'Lord {X:last} trusts no one. Especially the {animal}.'}},
+train:{ch:'clue',name:'Mystery on the train',titles:['Murmurs on the {X:noun} Express','The {num}:15 to {X:city}','The Vanishing {X:food}'],
+tag:'Next stop: {city}. Next suspect: you.',s:[
+['All aboard','{hero}, the world’s most famous detective, is on vacation. She boards the {X:noun} Express to {city} with one suitcase, one {clothes}, and a strict rule: no mysteries.'],
+['The mystery','Eleven minutes later there is {a:sound} from the dining car. Baron {X:last}’s suitcase has vanished. Inside it were secret plans for {a:gadget} that could change the world, or at least lunch.'],
+['The stranger','{love}, a stranger with {a:adj2} mustache, offers to help. The mustache moves. Then it falls into his {liquid}. He puts it back on. “Allergies,” he says.'],
+['The search','{hero} crawls across the roof of the train in the rain, armed with {a:tool}. In the luggage car she finds {num} {things}, a map of the {place}, and {a:animal} reading a newspaper upside down.'],
+['The tunnel','The train enters a tunnel. Total darkness. There is whispering, a slap, and somebody says, “{say}.” When the light returns, {love} is gone, and in his seat is a warm {food}.'],
+['The solution','“Stop the train!” shouts {hero}. “There was never a suitcase!” Everyone feels {adj1}. {love} drops from the ceiling: he is Agent {love} of {city}, and the Baron is really three {animal}s in a coat. “{wow},” say all three. {hero} finally begins her vacation. The phone rings.']],
+tr:{open:'{hero} was the world’s greatest detective. She was on vacation.',place:'Then she got on the {X:noun} Express.',meet:'He had a mustache. It was not attached.',rain:['sound','food','things'],tease:'Who took the suitcase? And why is that {animal} reading a newspaper?',bad:'Baron {X:last} has a secret. It is wearing a coat.'}}};
+
+const TPL=k=>[P[k].titles,P[k].tag,P[k].s,P[k].tr,CH[P[k].ch].q,CH[P[k].ch].end].flat(3).map(x=>typeof x==='string'?x:Object.values(x).flat().join(' ')).join(' ');
+const SLOTS={};for(const k in P){const u=new Set([...P[k].tr.rain,...[...TPL(k).matchAll(/\{(?:[aAX]:)?(\w+)\}/g)].map(m=>m[1])]);SLOTS[k]=Object.keys(POOL).filter(i=>u.has(i))}
+const EX=i=>POOL[i][1].split('|');
+let cur='home';const V={};
+const esc=s=>s.replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),cap=s=>s.replace(/(^|\s)\S/g,c=>c.toUpperCase()),head=s=>cap(s).replace(/ (To|A|An|For|With|By|Of|The|At)(?= )/g,c=>c.toLowerCase());
+const shop=v=>v.replace(/\s*\b(shop|store)$/i,'').trim().toLowerCase()+' shop';
+const art=w=>/^(8|11(?!\d)|18(?!\d)|honest|honor|hour|heir)/i.test(w)||/^[aeiou]/i.test(w)&&!/^(uni|use|usu|eu|one\b|once|ut[ei])/i.test(w)?'an':'a';
+const plural=v=>/goose$/i.test(v)?v.replace(/oose$/i,'eese'):/mouse$/i.test(v)?v.replace(/ouse$/i,'ice'):/(sheep|fish|deer|moose)$/i.test(v)?v:/[^aeiou]y$/i.test(v)?v.slice(0,-1)+'ies':/(s|x|ch|sh)$/i.test(v)?v+'es':v+'s';
+const fill=(t,w,html)=>t.replace(/\{(?:([aAX]):)?(\w+)\}(s\b)?/g,(_,m,k,s)=>{let v=w[k]??EX(k)[0],p='';if(s)v=plural(v);if(m==='X')v=cap(v);else if(m){p=art(v)+' ';if(m==='A')p='A'+p.slice(1)}return html?p+`<mark>${esc(v)}</mark>`:p+v});
+let movie=null;
+const vals=()=>({...V});
+const state=()=>({v:vals(),plot:cur,movie});
+const save=()=>{try{localStorage.setItem('cozy-movie',JSON.stringify(state()))}catch{}};
+/* One cover per story: sky, ground, backdrop, clothes. Colours of the two leads are swapped to suit the genre */
+const sign=(t,x,y,w,c)=>`<rect x="${x-w/2}" y="${y-19}" width="${w}" height="27" rx="5" fill="${c}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y}" text-anchor="middle" font-family="Oleo Script,Georgia,serif" font-size="17" fill="#fff"${t.length>w/9?` textLength="${w-16}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(t)}</text>`;
+const tr=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${$('tree').innerHTML}</g>`;
+const trees=tr(20,440,1)+tr(385,445,1.1),pines=trees.replace(/<path fill="#fff"[^>]*><\/path>/g,'');
+const win=(x,y,f='#ffd987')=>`<path fill="${f}" d="M${x} ${y}q9-16 18 0v28h-18z"/>`;
+const moon=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff0cf"/>`;
+const crowd=(y,n,c)=>Array.from({length:n},(_,i)=>`<circle cx="${8+i*400/n}" cy="${y+i%3*5}" r="11" fill="${c[i%c.length]}"/>`).join('');
+const shade=(h,c)=>h.replace(/(fill|stroke)="#[0-9a-f]+"/g,`$1="${c}"`);
+const words2=(t,pts,c)=>pts.map(([x,y,a,s])=>`<text x="${x}" y="${y}" transform="rotate(${a} ${x} ${y})" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="${s}" fill="${c}" text-anchor="middle">${esc(t)}</text>`).join('');
+const W=(w,k)=>w[k]??EX(k)[0];
+const snowy='#efdbe6';
+const C={
+home:{sky:['#263a70','#9a6496','#f3a88d'],back:w=>`${trees}<path fill="#c65345" d="M60 450V300H340V450z"/><path fill="#fff" d="M40 306L90 236H310L360 306z"/><path fill="#ffe3a6" d="M78 352h84v66H78zM238 352h84v66h-84z"/><path fill="#5d2436" d="M176 450v-98h48v98z"/><path fill="#fff" d="M66 342h268l8 14H58z"/><path fill="#24614e" d="M66 342h30l-3 14H61zM126 342h30v14h-31zM186 342h30v14h-30zM246 342h30l1 14h-30zM306 342h28l8 14h-32z"/>${sign(cap(shop(W(w,'shop'))),200,330,190,'#24614e')}`},
+royal:{sky:['#1b2c62','#4a5fa3','#c7a6d6'],back:w=>`<path fill="#8d8fc0" d="M0 420Q100 330 200 380T400 350V600H0z"/><g fill="#f1e6ee"><path d="M100 460V330H300V460zM60 460V290h54v170zM286 460V290h54v170zM166 340V240h68v100z"/></g><g fill="#5b4a94"><path d="M50 292l37-76 37 76zM276 292l37-76 37 76zM156 242l44-62 44 62z"/></g><path fill="#d5c3da" d="M98 460V290h16v170zM324 460V290h16v170zM218 330v-88h16v88z"/>${win(78,320)}${win(304,320)}${win(191,276)}${trees}${sign(cap(W(w,'noun'))+'ovia',200,328,150,'#5b4a94')}`,m:'<path fill="#ffcf4d" stroke="#b97a10" d="M-33 2l-3-20 10 9 9-14 9 14 10-9-3 20z"/><circle cx="-17" cy="-3" r="2.5" fill="#c4213a"/>'},
+fake:{sky:['#5a1a4a','#c04a5c','#ffb765'],back:w=>`${trees}<path fill="#8a5038" d="M70 450V290H330V450z"/><path stroke="#6d3b2a" stroke-width="3" d="M70 315H330M70 340H330M70 395H330M70 420H330"/><path fill="#fff" d="M44 300L200 200L356 300L340 312L200 226L60 312z"/><path fill="#8a5038" d="M80 298L200 222L320 298z"/>${win(191,262)}${win(92,390)}${win(290,390)}${sign(cap(W(w,'noun'))+' Falls Inn',200,330,190,'#a3182f')}`,m:'<g transform="translate(8 54)"><circle r="8" fill="none" stroke="#ffcf4d" stroke-width="3.5"/><path fill="#dff6ff" stroke="#6fb7d6" d="M-7-15h14l4 5-11 11-11-11z"/></g>'},
+bake:{sky:['#7a2a5e','#e0788f','#ffd2a8'],back:w=>`${trees}<path fill="#b96f3c" d="M75 450V310H325V450z"/><path fill="#fff" d="M46 322L200 206L354 322Q340 340 326 322Q310 342 294 322Q278 342 262 322Q246 342 230 322Q215 342 200 322Q184 342 168 322Q152 342 136 322Q120 342 104 322Q88 342 74 322Q60 340 46 322"/>${[[165,274],[200,248],[235,274]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="9" fill="${['#3f9a78','#f2b632','#d6283f'][i%3]}"/>`).join('')}${win(92,398)}${win(290,398)}${sign(cap(W(w,'food'))+' Bake-Off',200,304,206,'#a3182f')}`,hat:0,m:'<path fill="#fff" stroke="#d9c6cf" d="M-33 10v-13q-12-6-5-16 6-8 13-4 8-10 17 0 10-3 12 6 2 9-7 14v13z"/>',f:'<path fill="#fff" stroke="#d9c6cf" d="M19 17V4Q7-2 14-12q6-8 13-4 8-10 16 0 11-3 12 6 1 9-6 14v13z"/>'},
+team:{sky:['#12233f','#2f5a86','#f2b36a'],ground:'#4f9a54',back:w=>`<path fill="#33415f" d="M0 300H400V450H0z"/>${crowd(318,20,['#f0c3a4','#c98d6b','#8a5a3c'])}${crowd(350,20,['#c4213a','#ffd987','#f0c3a4','#4a90c2'])}${crowd(382,20,['#8a5a3c','#f0c3a4','#ffd987'])}<path fill="#c9c3cf" d="M36 210h7v240h-7zM357 210h7v240h-7z"/><path fill="#fff3cf" d="M12 180h56v34H12zM332 180h56v34h-56z"/><path fill="#0d1526" d="M95 210h210v84H95z" stroke="#fff" stroke-width="3"/><text x="200" y="240" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="17" fill="#ffd987">HOME 0   AWAY ${esc(W(w,'num'))}</text>${sign(cap(W(w,'city'))+' '+cap(plural(W(w,'animal'))),200,278,190,'#a34408')}`,mc:['#d97a1c','#a85608'],fc:['#2f5a86','#1f3f61','#28507a'],hat:0,m:'<path fill="#a34408" d="M-33 13q0-20 20-19 16 1 17 16l10 4H-33z"/>',f:'<path stroke="#fff" stroke-width="2" fill="none" d="M24 47q10 14 20 0"/><circle cx="34" cy="60" r="5" fill="#ffd987"/>'},
+champ:{sky:['#0f0d1c','#3a2348','#a34a4a'],ground:'#c9b8a4',back:w=>`<path fill="#ffe7b8" opacity=".2" d="M200 60L40 460H360z"/>${crowd(330,20,['#2b2140','#3a2c55'])}${crowd(360,20,['#3a2c55','#4a3868'])}<path fill="#c4213a" d="M22 300h16v160H22z"/><path fill="#2f5fa8" d="M362 300h16v160h-16z"/><path stroke="#f1e6ee" stroke-width="5" d="M30 330H370M30 366H370M30 402H370"/>${sign(cap(W(w,'sport'))+' Finals',200,290,200,'#a34408')}`,mc:['#7a7f8c','#565b68'],fc:['#d99a1c','#a87410','#c58a16'],hat:0,m:'<path fill="#4a4f5c" d="M-34 12q2-22 21-20 16 2 15 18z"/><circle cx="-6" cy="46" r="5" fill="#e6e6ea"/>',f:'<path fill="#c4213a" d="M17 12q18-9 35 6l1 6q-18-12-36-6z"/>'},
+pup:{sky:['#3b8fc4','#8fd0ea','#ffe9b8'],ground:'#5aa84f',back:w=>`<g fill="#fff"><ellipse cx="90" cy="215" rx="42" ry="14"/><ellipse cx="120" cy="204" rx="28" ry="15"/><ellipse cx="318" cy="244" rx="38" ry="12"/></g><path fill="#7a4a30" d="M0 350H400V450H0z"/><path stroke="#5b3428" stroke-width="3" d="M40 350V450M90 350V450M140 350V450M260 350V450M310 350V450M360 350V450"/>${tr(40,350,.9).replace(/<path fill="#fff"[^>]*><\/path>/g,'')}${tr(362,350,.8).replace(/<path fill="#fff"[^>]*><\/path>/g,'')}<path stroke="#f1e6ee" stroke-width="7" d="M150 440V300M250 440V300"/>${sign('Go '+cap(W(w,'animal'))+'!',200,318,190,'#a34408')}<g transform="translate(196 246)"><circle r="16" fill="#fff"/><path fill="none" stroke="#c4213a" stroke-width="2.5" d="M-9-13q8 13 0 26M9-13q-8 13 0 26"/><path stroke="#fff" stroke-width="4" d="M24 8l26 12M20 18l20 18" opacity=".7"/></g>`,mc:['#2f5fa8','#214679'],fc:['#d97a1c','#a85608','#c56c14'],hat:0,m:'<path fill="#2f5fa8" d="M-33 13q0-20 20-19 16 1 17 16l10 4H-33z"/>',f:'<path fill="#d97a1c" d="M17 15q1-15 17-15 15 1 17 15zM17 15L6 19q4-6 12-8z"/>'},
+neigh:{sky:['#2a1747','#8a3f72','#f09a6a'],ground:'#5d8a55',back:w=>`${[[20,'#e9d3b0',0],[230,'#a9c4c9',1]].map(([x,c,e])=>`<path fill="${c}" d="M${x} 450V330h150v120z"/><path fill="#5d3040" d="M${x-14} 334l89-80 89 80z"/><path fill="${e?'#ffd987':'#5b6b7a'}" d="M${x+20} 352h44v44h-44zM${x+88} 352h44v44H${x+88}z"/>`).join('')}<g fill="#1a0f26"><circle cx="272" cy="372" r="11"/><path d="M256 396q2-14 16-14t16 14z"/></g><path fill="#c4213a" d="M264 368h7v6h-7zM273 368h7v6h-7z"/><path stroke="#fff" stroke-width="8" d="M0 440H400" stroke-dasharray="10 6"/>${sign(cap(W(w,'noun'))+' Lane',200,300,140,'#74296f')}`,mc:['#5b7f9a','#43637a'],fc:['#f0c23a','#c4981c','#dcae2a'],hat:0,wide:'f'},
+twin:{sky:['#1c0f2c','#6a2350','#d8607a'],ground:'#c9a7bd',back:w=>`<g opacity=".92" transform="translate(66 196) scale(2.5)">${shade($('woman').innerHTML.replace(/<circle cx="34" cy="1"[^>]*><\/circle>/,''),'#170b22')}</g><path fill="#ff4f6d" d="M112 256l22 8-20 6z"/><path fill="none" stroke="#ff4f6d" stroke-width="4" stroke-linecap="round" d="M116 288q12 9 22-3"/><path fill="#e9d9e4" d="M0 330h34v120H0zM366 330h34v120h-34z"/><path fill="#f7ede6" d="M-6 318h46v14H-6zM360 318h46v14h-46z"/>${sign('Double '+cap(W(w,'hero')),278,250,170,'#74296f')}`,mc:['#2b2438','#1a1524'],fc:['#fff','#d9c6d4','#efe2ea'],hat:0,wide:'mf',m:'<path fill="#c4213a" d="M-8 48l9-5v10zM-8 48l-9-5v10z"/>',f:'<path fill="#fff" opacity=".85" d="M30 5Q58 6 66 70Q52 50 48 20z"/>'},
+storm:{sky:['#1d2b30','#4a6b66','#b9c08a'],ground:'#6f7d58',back:w=>`<path fill="#2f4446" d="M60 170Q200 130 350 170Q300 214 290 240Q250 280 244 330Q220 390 214 450H190Q196 390 176 340Q170 280 122 240Q110 210 60 170"/><path fill="none" stroke="#7f9a94" stroke-width="5" d="M84 184Q200 216 330 182M128 236Q206 262 280 232M168 296Q210 314 246 292M188 360Q206 370 224 358"/>${words2(W(w,'animal').toUpperCase(),[[100,240,-22,20],[306,256,18,22],[205,214,-4,18],[150,310,14,15],[276,330,-16,17]],'#ffe58a')}<path fill="#26343a" d="M0 450V390h40v-24h34v84zM326 450v-70h30v20h44v50z"/>`,mc:['#d9a21c','#a87a10'],fc:['#f1f4f4','#c2cfcf','#dde6e6'],hat:0,wide:'mf',f:'<path fill="none" stroke="#1d2b30" stroke-width="2" d="M17 25a5 5 0 1 0 10 0a5 5 0 1 0-10 0M27 24l12-2"/>'},
+alien:{sky:['#081a1c','#123f3c','#3f8a5a'],ground:'#4a6b46',back:w=>`${moon(330,190,20)}<path fill="#b8ff9a" opacity=".35" d="M160 262L90 460H310L240 262z"/><ellipse cx="200" cy="250" rx="112" ry="26" fill="#9aa8b4"/><ellipse cx="200" cy="244" rx="112" ry="22" fill="#c9d3da"/><path fill="#8fe0c0" d="M150 238Q152 188 200 188T250 238z"/><g fill="#1c6245"><ellipse cx="200" cy="222" rx="16" ry="18"/></g><path fill="#0d0a14" d="M189 218q8 0 8 9-8 0-8-9M211 218q-8 0-8 9 8 0 8-9"/><g fill="#ffd987"><circle cx="112" cy="252" r="6"/><circle cx="156" cy="262" r="6"/><circle cx="200" cy="266" r="6"/><circle cx="244" cy="262" r="6"/><circle cx="288" cy="252" r="6"/></g>${pines}${sign('Welcome to '+cap(W(w,'city')),200,322,200,'#1c6245')}`,mc:['#8a5a3c','#6a4229'],fc:['#3f7fa8','#2c5d7d','#376f94'],hat:0,wide:'mf',m:'<path fill="#c9d3da" stroke="#8a97a3" d="M-35 12L-15-24L3 8Q-16 0-35 12z"/>'},
+heist:{sky:['#1a0f12','#5a1f1c','#e0702a'],ground:'#3a2a2c',back:w=>`${[[0,300,50],[52,250,46],[300,240,48],[350,290,50]].map(([x,y,b])=>`<path fill="#2a1719" d="M${x} ${y}h${b}V460h-${b}z"/>`+Array.from({length:8},(_,n)=>`<path fill="#ffd987" d="M${x+9+n%2*18} ${y+14+(n>>1)*26}h9v12h-9z"/>`).join('')).join('')}<path fill="#d9c9b4" d="M104 450V310H296v140z"/><path fill="#f1e6d4" d="M92 312L200 244L308 312z"/><path fill="#b8a58c" d="M122 340h18v110h-18zM164 340h18v110h-18zM218 340h18v110h-18zM260 340h18v110h-18z"/><path stroke="#ff3b3b" stroke-width="2.5" d="M96 360L304 420M96 430L304 350M96 395H304"/>${sign(cap(W(w,'last'))+' Casino',200,334,184,'#96280f')}<path fill="#ffd45a" d="M330 214l8 22 22-8-12 20 20 12-24 4 2 24-16-18-16 18 2-24-24-4 20-12-12-20 22 8z"/>`,mc:['#23202b','#15131b'],fc:['#23202b','#15131b','#2f2b3a'],hat:0,m:'<path fill="#0d0a14" d="M-15 12h17q1 8-6 8t-7-5z"/>',f:'<path fill="#0d0a14" d="M34 20H17q-1 8 6 8t7-5z"/>'},
+rock:{sky:['#0a0a1e','#2a1a4a','#b0482a'],ground:'#7a4a38',back:w=>`<g fill="#fff">${Array.from({length:30},(_,i)=>`<circle cx="${i*137%400}" cy="${165+i*61%200}" r="${1+i%3*.6}"/>`).join('')}</g><path fill="#ff8a2a" d="M200 330Q300 260 400 150Q360 260 270 350z"/><path fill="#ffd45a" d="M210 330Q290 280 372 186Q330 280 260 340z"/><path fill="#8a6a5a" d="M112 268Q130 214 190 212Q250 214 262 270Q268 330 214 352Q150 362 120 326Q104 300 112 268"/><g fill="#6a4c40"><circle cx="150" cy="256" r="13"/><circle cx="222" cy="250" r="9"/><circle cx="180" cy="334" r="11"/><circle cx="236" cy="310" r="8"/></g>${sign(cap(W(w,'food')),188,302,140,'#96280f')}<path fill="#3a7fb0" d="M0 470Q60 410 150 420L120 480H0z"/>`,mc:['#e8e6ee','#b9b5c6'],fc:['#e8e6ee','#b9b5c6','#d4d0de'],hat:0,wide:'mf',m:'<circle cx="-15" cy="16" r="25" fill="#bfe3f5" opacity=".35" stroke="#fff" stroke-width="4"/><path fill="#c4213a" d="M-34 58h14v9h-14z"/>',f:'<circle cx="33" cy="22" r="25" fill="#bfe3f5" opacity=".35" stroke="#fff" stroke-width="4"/>'},
+haunt:{sky:['#0e0d22','#33306a','#8a6aa0'],ground:'#4a4a5e',back:w=>`${moon(318,206,34)}<path fill="#1c1a33" d="M80 450V310h240v140zM100 310V236h60v74zM240 310v-50h56v50z"/><path fill="#0e0d1c" d="M66 314L200 262L334 314zM90 240l40-58 40 58zM230 264l38-48 38 48z"/>${win(121,264)}${win(259,292)}${win(98,372)}${win(284,372)}<path fill="none" stroke="#0e0d1c" stroke-width="7" stroke-linecap="round" d="M26 450V330M26 372L4 340M26 356l24-30M376 450V340M376 382l20-34M376 366l-26-26"/><g fill="#0e0d1c"><path d="M196 196q10-12 18 0 8-12 18 0-10-2-18 8-8-10-18-8M350 262q8-10 14 0 6-10 14 0-8-2-14 6-6-8-14-6"/></g><path fill="#eef0ff" opacity=".85" d="M182 372V332Q182 300 206 300T230 332V372l-8-8-8 8-8-8-8 8-8-8z"/><g fill="#1c1a33"><circle cx="199" cy="328" r="4"/><circle cx="214" cy="328" r="4"/></g>`,mc:['#5f7a4a','#465c36'],fc:['#7a4a8a','#5a3368','#6b407a'],hat:0,wide:'mf'},
+swamp:{sky:['#0b1a1c','#2a4a44','#8a9a5a'],ground:'#4a5a3a',back:w=>`${moon(90,205,28)}${pines}<path fill="#2f5a34" d="M132 450Q128 300 160 268Q168 214 208 214T256 268Q290 300 284 450z"/><path fill="#234526" d="M232 230Q256 244 256 268Q290 300 284 450H254Q262 330 232 300z"/><g fill="#4f8a4a"><circle cx="150" cy="330" r="9"/><circle cx="268" cy="350" r="7"/><circle cx="178" cy="246" r="5"/></g><g fill="#fff6a8"><ellipse cx="188" cy="262" rx="13" ry="15"/><ellipse cx="228" cy="262" rx="13" ry="15"/></g><circle cx="190" cy="266" r="5"/><circle cx="226" cy="266" r="5"/><path fill="#0b1a1c" d="M178 292Q208 314 240 292Q236 318 208 320T178 292"/><path fill="#fff" d="M188 298l5 9 5-6zM218 301l5 7 5-10z"/>${sign('Camp '+cap(W(w,'noun')),324,316,130,'#6d3b2a')}`,mc:['#b58a4a','#8f6a34'],fc:['#b58a4a','#8f6a34','#a37b40'],hat:0,wide:'mf',m:'<path fill="#c4213a" d="M-28 36h27l-10 16z"/>',f:'<path fill="#2f7a5a" d="M20 45h28l-14 15z"/>'},
+cape:{sky:['#1668a8','#4ab0dc','#ffe28a'],ground:'#8fb8c8',back:w=>`<g fill="#fff" opacity=".28">${Array.from({length:12},(_,i)=>`<path d="M200 330L${200+500*Math.cos(i*Math.PI/6)} ${330+500*Math.sin(i*Math.PI/6)}L${200+500*Math.cos(i*Math.PI/6+.24)} ${330+500*Math.sin(i*Math.PI/6+.24)}z"/>`).join('')}</g>${[[0,310,60,'#e2574c'],[64,280,52,'#7a5fc0'],[284,270,54,'#2fa07a'],[342,320,60,'#e2574c']].map(([x,y,b,c])=>`<path fill="${c}" d="M${x} ${y}h${b}V460h-${b}z"/>`+Array.from({length:6},(_,n)=>`<path fill="#fff3cf" d="M${x+11+n%2*22} ${y+14+(n>>1)*30}h12v14h-12z"/>`).join('')).join('')}<path fill="#ffd12e" stroke="#e2574c" stroke-width="5" d="M200 206l24 30 36-20-4 38 44 2-30 28 34 26-44 6-60-8-56 8-48-6 34-26-30-28 44-2-4-38 36 20z"/><text x="200" y="288" text-anchor="middle" font-family="Oleo Script,Georgia,serif" font-weight="700" font-size="29" fill="#a3182f"${W(w,'sound').length>7?' textLength="118" lengthAdjust="spacingAndGlyphs"':''}>${esc(cap(W(w,'sound')))}!</text>`,mc:['#2fa07a','#1f7a5c'],fc:['#7a5fc0','#583fa0','#6a50b0'],hat:0,m0:'<path fill="#e2574c" d="M-24 40Q-66 80-60 118L-30 104z"/>',f0:'<path fill="#ffd12e" d="M44 46Q86 82 84 122L50 108z"/>',m:'<path fill="#1f7a5c" d="M-14 12h17q0 8-6 8t-7-4zM-32 11h20v4h-20z"/>',f:'<path fill="#583fa0" d="M33 20H16q0 8 6 8t7-4zM31 19l21-2v4l-20 3z"/>'},
+mayor:{sky:['#2a78b8','#8accE8','#fff0c8'],ground:'#7ab86a',back:w=>`<path fill="#f1e6d4" d="M70 450V320h260v130z"/><path fill="#fff" d="M56 324L200 254L344 324z"/><path fill="#d5c4ac" d="M92 340h16v110H92zM136 340h16v110h-16zM248 340h16v110h-16zM292 340h16v110h-16z"/><path fill="#7ab8a8" d="M164 262Q166 214 200 214T236 262z"/><path stroke="#5b3428" stroke-width="4" d="M200 214v-40"/><path fill="#c4213a" d="M202 176h34l-8 9 8 9h-34z"/>${[[40,240,'#e2574c'],[70,214,'#ffd12e'],[336,220,'#7a5fc0'],[366,250,'#2fa07a']].map(([x,y,c])=>`<path stroke="#6a5560" stroke-width="1.5" fill="none" d="M${x} ${y+20}q8 40-4 90"/><ellipse cx="${x}" cy="${y}" rx="17" ry="21" fill="${c}"/><ellipse cx="${x-6}" cy="${y-8}" rx="4" ry="6" fill="#fff" opacity=".6"/>`).join('')}${sign('Vote '+cap(W(w,'animal'))+'!',200,330,200,'#0b6296')}`,mc:['#e2574c','#b23c33'],fc:['#0b6296','#084a72','#0a5684'],hat:0,m:'<circle cx="-26" cy="58" r="7" fill="#ffd12e" stroke="#fff" stroke-width="2"/>',f:'<circle cx="40" cy="62" r="7" fill="#ffd12e" stroke="#fff" stroke-width="2"/>'},
+manor:{sky:['#15131f','#3f3550','#9a7a5a'],ground:'#4f4a42',back:w=>`<path fill="#ffe58a" d="M330 160l-26 52h18l-20 50 50-64h-20l22-38z"/><path fill="#4a3a3a" d="M50 450V310h300v140zM70 310V250h64v60zM266 310V250h64v60z"/><path fill="#2a2024" d="M36 314L200 236L364 314zM60 254l42-50 42 50zM256 254l42-50 42 50z"/>${win(93,276)}${win(289,276)}${win(70,378)}${win(108,378)}${win(274,378)}${win(312,378)}<path stroke="#c9d3e4" opacity=".4" stroke-width="2" d="${Array.from({length:34},(_,i)=>`M${i*83%400} ${165+i*47%250}l-6 20`).join('')}"/>${sign(cap(W(w,'last'))+' Manor',200,320,184,'#75500c')}`,mc:['#1f1c26','#121016'],fc:['#b58a4a','#8a6530','#a37b40'],hat:0,m:'<path fill="#fff" d="M-10 45l10-4 2 14-8 10z"/><path fill="#c4213a" d="M-6 47l7-4v8z"/>',f:'<path fill="#8a6530" d="M15 14Q18-6 34-6T54 14zM15 14l-10 5q6-9 12-8zM53 14l8 6-10-2z"/><g transform="translate(-4 74)"><circle r="10" fill="#dff6ff" opacity=".8" stroke="#2b1a22" stroke-width="3.5"/><path stroke="#2b1a22" stroke-width="5" stroke-linecap="round" d="M7 7l9 10"/></g>'},
+train:{sky:['#1c2140','#6a4a6a','#f0a860'],ground:'#6a5a4a',back:w=>`<path fill="#8a7a9a" d="M0 330L70 236L130 300L210 206L300 310L350 256L400 320V450H0z"/><path fill="#fff" d="M210 206l22 26-20-4-20 8zM70 236l16 18-16-3-14 5z"/><g fill="#fff" opacity=".75"><circle cx="66" cy="262" r="15"/><circle cx="92" cy="244" r="20"/><circle cx="128" cy="226" r="25"/></g><path fill="#7a1f2c" d="M20 330h360v90H20z"/><path fill="#5a1420" d="M20 396h360v24H20z"/><path fill="#2b1a22" d="M48 290h26v42H48zM8 420l14-60v60z"/><path fill="#ffd987" d="M110 350h36v32h-36zM256 350h36v32h-36zM312 350h36v32h-36z"/><path fill="#d9a21c" d="M20 336h360v5H20z"/><g fill="#2b1a22" stroke="#d9a21c" stroke-width="4"><circle cx="60" cy="428" r="19"/><circle cx="112" cy="428" r="19"/><circle cx="288" cy="428" r="19"/><circle cx="342" cy="428" r="19"/></g>${sign(cap(W(w,'noun'))+' Express',216,326,190,'#75500c')}`,mc:['#4a5a7a','#34425c'],fc:['#b58a4a','#8a6530','#a37b40'],hat:0,m:'<path fill="#3b2320" d="M-9 26q5-6 11 0 7-1 8-6 2 11-9 11-8 0-10-5"/><path fill="#34425c" d="M-40 6h44v5h-44zM-32 7q2-22 16-20 12 1 13 20z"/>',f:'<path fill="#8a6530" d="M15 14Q18-6 34-6T54 14zM15 14l-10 5q6-9 12-8zM53 14l8 6-10-2z"/>'}};
+/* Dress the leads for a story: colours, hat or no hat, calm or wide-eyed, plus props */
+const eyes=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="6" fill="#fff"/><circle cx="${x}" cy="${y+.5}" r="2.4" fill="#1b1220"/>`;
+function him(k){const c=C[k];let h=$('man').innerHTML;if(c.mc)h=h.replaceAll('#24614e',c.mc[0]).replaceAll('#1b4c3d',c.mc[1]).replace(/<path fill="#ffd987"[^>]*><\/path>/,'').replace(/<path fill="#fff"[^>]*><\/path>/,'');
+ if(c.wide?.includes('m'))h=h.replace(/<path fill="none" stroke="#3b2320"[^>]*><\/path>/,eyes(-6,16)+'<ellipse cx="-5" cy="28" rx="3.5" ry="4" fill="#5a1a1a"/>');return (c.m0||'')+h+(c.m||'')}
+function her(k){const c=C[k];let h=$('woman').innerHTML;if(c.fc)h=h.replaceAll('#c4213a',c.fc[0]).replaceAll('#8f1428',c.fc[1]).replaceAll('#a01a30',c.fc[2]);
+ if(c.hat===0)h=h.replace(/<path fill="#fff" d="M18 16[^>]*><\/path><circle cx="34" cy="1"[^>]*><\/circle>/,'');
+ if(c.wide?.includes('f'))h=h.replace(/<path fill="none" stroke="#5a2a1a"[^>]*><\/path>/,eyes(24,24)+'<ellipse cx="24" cy="36" rx="3.5" ry="4" fill="#5a1a1a"/>');return (c.f0||'')+h+(c.f||'')}
+const land=k=>`<path fill="${C[k].ground||snowy}" d="M0 450Q200 415 400 450V600H0z"/>`;
+const flakes=k=>P[k].ch==='cozy'?`<g fill="#fff">${Array.from({length:60},(_,i)=>`<circle cx="${i*173%400}" cy="${i*97%520}" r="${1.5+i%4*.8}" opacity="${.5+i%3*.2}"/>`).join('')}</g>`:'';
+const cover=(k,w)=>{const c=C[k];return `<defs><linearGradient id="csky" x2="0" y2="1"><stop stop-color="${c.sky[0]}"/><stop offset=".45" stop-color="${c.sky[1]}"/><stop offset=".78" stop-color="${c.sky[2]}"/></linearGradient></defs><path fill="url(#csky)" d="M0 0H400V600H0z"/>${c.back(w)}${land(k)}<g transform="translate(188 352) scale(1.5)">${him(k)+her(k)}</g><path fill="#fff" d="M0 528Q200 498 400 528V600H0z"/>${flakes(k)}`};
+function draw(){
+  $('movie').hidden=!movie;if(!movie)return;const p=P[movie.k],w=movie.w;$('movie').style.setProperty('--red',CH[p.ch].c);
+  $('title').textContent=head(fill(p.titles[movie.t],w));$('tag').textContent=fill(p.tag,w);
+  $('cover').innerHTML=cover(movie.k,w);
+  $('cast').textContent=`${cap(w.love)} and ${cap(w.hero)}, with ${art(w.animal)} ${w.animal} as itself`;
+  $('scenes').innerHTML=p.s.map(([h,t])=>`<h3>${h}</h3><p>${fill(t,w,1)}</p>`).join('');
+}
+function make(k,w){movie={k,w,t:Math.floor(Math.random()*3)};draw();save();$('movie').focus({preventScroll:true});$('movie').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+/* Words for one story: what was typed, else what this movie already used, else something silly */
+function words(k,old={}){const w={...old};for(const i of SLOTS[k]){const t=(V[i]||'').trim().replace(/[.!?]+$/,'').replace(/^\$/,'').replace(/^(an?|the) (?=\S)/i,'');w[i]=t||old[i]||pick(EX(i))}if(w.shop)w.shop=shop(w.shop);return w}
+$('make').addEventListener('submit',e=>{e.preventDefault();make(cur,words(cur))});
+const outfitted=(k,w={})=>`<svg viewBox="0 165 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${cover(k,w).replace(/csky/g,'cskyT')}</svg>`;
+function tv(){const p=P[cur],c=CH[p.ch],s=$('screen');s.innerHTML=outfitted(cur)+`<b>${c.n} ${c.name}<br>${p.name}</b>`;s.classList.remove('fuzz');void s.offsetWidth;s.classList.add('fuzz')}
+function choose(k){cur=k;const ch=P[k].ch;document.documentElement.style.setProperty('--red',CH[ch].c);
+ $('channels').innerHTML='<legend>Pick a channel</legend>'+Object.entries(CH).map(([i,c])=>`<label style="--c:${c.c}"><input type="radio" name="channel" id="ch-${i}" value="${i}"${i===ch?' checked':''}><b>${c.n} ${c.name}</b>${c.what}</label>`).join('');
+ $('plots').innerHTML='<legend>Pick a movie</legend>'+Object.keys(P).filter(i=>P[i].ch===ch).map(i=>`<label><input type="radio" name="plot" id="plot-${i}" value="${i}"${i===k?' checked':''}>${P[i].name}</label>`).join('');
+ $('fields').innerHTML=SLOTS[k].map(i=>`<div><label for="w-${i}"><b>${POOL[i][0]}</b></label><span><input id="w-${i}" data-w="${i}" maxlength="40" value="${esc(V[i]||'')}" placeholder="like “${EX(i)[0]}”"><button type="button" data-r="${i}" aria-label="Random: ${POOL[i][0]}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="8" cy="8" r="1.8"/><circle cx="16" cy="16" r="1.8"/><circle cx="12" cy="12" r="1.8"/></g></svg></button></span></div>`).join('');
+ $('count').textContent=`This one needs ${SLOTS[k].length}.`;tv()}
+const firstOf=c=>Object.keys(P).find(k=>P[k].ch===c);
+$('make').addEventListener('change',e=>{const n=e.target.name,v=e.target.value;if(n==='channel')choose(firstOf(v));else if(n==='plot')choose(v);else return;save();$((n==='channel'?'ch-':'plot-')+v).focus({preventScroll:true})});
+const flip=d=>{const c=Object.keys(CH);choose(firstOf(c[(c.indexOf(P[cur].ch)+d+c.length)%c.length]));save()};
+$('chup').onclick=()=>flip(1);$('chdown').onclick=()=>flip(-1);
+$('spin').onclick=()=>{choose(pick(Object.keys(P).filter(k=>k!==cur)));save();$('plots').scrollIntoView({block:'center'})};
+$('make').addEventListener('input',e=>{const i=e.target.dataset.w;if(i){V[i]=e.target.value;save()}});
+$('fields').addEventListener('click',e=>{const id=e.target.closest('[data-r]')?.dataset.r;if(!id)return;const el=$('w-'+id);V[id]=el.value=pick(EX(id).filter(x=>x!==el.value));save()});
+$('all').onclick=()=>{for(const i of SLOTS[cur]){const el=$('w-'+i);if(!el.value.trim())V[i]=el.value=pick(EX(i))}save()};
+const clear=()=>{for(const i in V)delete V[i];document.querySelectorAll('[data-w]').forEach(e=>e.value='');save()};
+$('clear').onclick=clear;
+$('next').onclick=()=>{const ks=Object.keys(P),k=ks[(ks.indexOf(movie.k)+1)%ks.length];choose(k);make(k,words(k,movie.w))};
+$('again').onclick=()=>{clear();$('make').scrollIntoView();$('w-hero').focus({preventScroll:true})};
+$('copy').onclick=async()=>{const p=P[movie.k],w=movie.w,t=[$('title').textContent,$('tag').textContent,...p.s.map(([h,s])=>h+'\n'+fill(s,w))].join('\n\n');let m='Copied';try{await navigator.clipboard.writeText(t)}catch{m='Couldn’t copy here'}$('copy').textContent=m;setTimeout(()=>$('copy').textContent='Copy the story',1800)};
+/* ---- Trailer ---- */
+const svg=(sky,body)=>`<svg viewBox="0 130 400 445" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tsky" x2="0" y2="1"><stop offset=".2" stop-color="${sky[0]}"/><stop offset=".5" stop-color="${sky[1]}"/><stop offset=".8" stop-color="${sky[2]}"/></linearGradient></defs><path fill="url(#tsky)" d="M0 0H400V600H0z"/>${body}</svg>`;
+const snow='<path fill="#efdbe6" d="M0 450Q200 415 400 450V600H0z"/>';
+const at=(x,y,k,h)=>`<g transform="translate(${x} ${y}) scale(${k})">${h}</g>`;
+const man=()=>$('man').innerHTML,woman=()=>$('woman').innerHTML;
+const rain=(t,n=9)=>`<div class="rain">${Array.from({length:n},(_,i)=>`<b style="left:${i*37%60}%;animation-delay:${-i*.37}s">${esc(t)}</b>`).join('')}</div>`;
+function shots(){const k=movie.k,w=movie.w,c=C[k],p=P[k],h=CH[p.ch],f=t=>fill(t,w),t=p.tr,cozy=p.ch==='cozy';
+ const city=['home','royal','fake','bake','neigh'].includes(k);
+ const skyline=[[0,250,70],[62,190,60],[116,280,54],[165,160,72],[232,240,58],[284,200,64],[342,270,60]].map(([x,y,b],i)=>`<path fill="${['#232a52','#2e3563'][i%2]}" d="M${x} ${y}h${b}V600h-${b}z"/>`+Array.from({length:24},(_,n)=>(n*7+i*3)%5<3?`<path fill="#ffd987" d="M${x+9+n%3*(b-16)/3} ${y+16+(n/3|0)*32}h9v14h-9z"/>`:'').join('')).join('')+'<path fill="#4a4660" d="M0 505H400V600H0z"/>';
+ const open=city?svg(['#141a3a','#3b3a6b','#d98a7a'],skyline+at(130,300,1.75,her(k)+'<path fill="#5b3428" d="M-18 84h30v22h-30zM-8 84v-6h10v6" stroke="#3b2015" stroke-width="2"/>')):svg(c.sky,land(k)+at(140,270,2.1,her(k)));
+ const dance=(sky,x)=>svg(sky,(cozy?trees:'')+land(k)+`<g class="hop">${at(188,330,1.5,him(k)+her(k))}</g>`)+rain(x);
+ const skies=[['#7a2a5e','#e0788f','#ffd2a8'],['#0f4a45','#3f9a88','#ffe3a6'],['#1b2c62','#4a5fa3','#c7a6d6']];
+ /* singular things need "a" in front; plurals, verbs and foods do not */
+ const one=new Set(['gadget','animal','vehicle','dance','sound']);
+ const say=(i,id)=>{const v=w[id];return `There will be ${one.has(id)?(id==='dance'?'the':art(v)):i===1&&id!=='ing'&&id!=='things'?'so much':i===2&&id==='things'?'so many':''} ${v}!`.replace('  ',' ')};
+ const foe=cozy||['team','champ','pup','heist','cape','mayor','manor','train','alien','storm','neigh'].includes(k);
+ const villain=foe?svg(['#0d0a14','#3a1022','#7a1a2a'],`<path fill="#1b1220" d="M0 470Q200 430 400 470V600H0z"/><path fill="#08060c" d="M110 600Q115 400 200 390Q285 400 290 600z"/><circle cx="200" cy="340" r="52" fill="#08060c"/>${k==='neigh'?'<path fill="#08060c" d="M140 420Q130 270 200 272T260 420z"/>':'<path fill="#08060c" d="M155 312V215H245V312zM125 305h150v14H125z"/><path fill="#a3182f" d="M155 285h90v16h-90z"/>'}<path fill="#ffd987" d="M172 334l22 9-20 6zM228 334l-22 9 20 6z"/><path fill="none" stroke="#ffd987" stroke-width="4" stroke-linecap="round" d="M178 366q22 14 46-4"/>`):svg(['#0d0a14','#3a1022','#7a1a2a'],c.back(w)+'<path fill="#1b1220" d="M0 450Q200 415 400 450V600H0z"/><path fill="#5a0010" opacity=".35" d="M0 0H400V600H0z"/>');
+ return [
+ {h:`<div class="card ok" style="background:${h.c}">${h.card}</div>`,t:'',say:h.card,ms:3200},
+ {h:open,t:f(t.open),ms:4500},
+ {h:svg(c.sky,c.back(w)+land(k)),t:f(t.place),ms:4500},
+ {h:svg(c.sky,(cozy?trees:'')+land(k)+`<g class="fromL">${at(176,330,1.6,him(k))}</g><g class="fromR">${at(200,330,1.6,her(k))}</g><g class="pop"><path fill="#fff" d="M210 180h170q14 0 14 14v50q0 14-14 14H290l-22 34 0-34h-58q-14 0-14-14v-50q0-14 14-14z"/><text x="295" y="227" text-anchor="middle" font-family="Oleo Script,Georgia,serif" font-size="24" fill="#a3182f"${w.wow.length>13?' textLength="170" lengthAdjust="spacingAndGlyphs"':''}>${esc(cap(w.wow))}!</text></g>`),t:f('Meet {X:love}. ')+f(t.meet),ms:5000},
+ ...t.rain.map((id,i)=>({h:dance(skies[i],w[id]),t:say(i,id),ms:2300})),
+ {h:svg(c.sky,(cozy?trees:'')+land(k)+at(178,270,3,him(k)+her(k))+(cozy?'<g class="beat"><path fill="#ff5d73" d="M200 245C160 215 172 180 200 200C228 180 240 215 200 245z"/></g>':'<g class="beat"><path fill="#ffd12e" stroke="#2b1a22" stroke-width="3" d="M191 176h22l-5 44h-12z"/><circle cx="202" cy="234" r="8" fill="#ffd12e" stroke="#2b1a22" stroke-width="3"/></g>')),t:f(t.tease),ms:5000},
+ {h:villain,t:f(t.bad),ms:4500,bad:1},
+ {h:`<div class="card" style="background:${h.c}">${esc('“'+f(h.q)+'”')}<small>${esc(cap(art(w.animal))+' '+w.animal)}, probably</small></div>`,t:'',say:f(h.q)+' Says '+art(w.animal)+' '+w.animal+'.',ms:4200},
+ {h:$('cover').outerHTML.replace(/ id="cover"/,'').replace(/csky/g,'csky2').replace('0 0 400 600','0 20 400 445')+`<div class="card end">${esc($('title').textContent)}</div>`,t:f(h.end),say:$('title').textContent+'. '+f(h.end),ms:7000}];
+}
+let S=[],n=0,tm=0,snd=true,ac=null,beat=0,mus=0,paused=false,utt=null,left=0,since=0,talk=false,cut=0;
+const sy=window.speechSynthesis;
+function note(f,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function tick(){if(!ac||!snd||paused||ac.state!=='running')return;const t=ac.currentTime+.03,b=beat++;
+ if(S[n]?.bad){if(b%4===0)note(b%8?82:78,t,1.1,.12,'sawtooth');return}
+ const ch=CH[P[movie.k].ch].ch[(b>>3)%4];
+ note(ch[[0,2,1,3,2,1,3,2][b%8]]*2,t,.7,.05);if(b%8===0)note(ch[0]/2,t,1.6,.09);if(b%2===0)note(5200,t,.06,.012,'square')}
+function done(){clearTimeout(tm);if(n<S.length-1){n++;shot()}else{$('tpause').hidden=$('tnext').hidden=true;$('tre').focus()}}
+/* A shot ends when its time is up and the narrator has finished, or a few seconds later at most */
+function wait(ms){left=ms;since=Date.now();clearTimeout(tm);tm=setTimeout(()=>{if(talk&&cut++<12)wait(400);else done()},ms)}
+function speak(t){sy?.cancel();talk=false;if(!snd||!sy||!t)return;const u=utt=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.pitch=.55;const vs=sy.getVoices().filter(v=>/^en/i.test(v.lang));u.voice=vs.find(v=>/daniel|david|guy|aaron|fred|google uk english male|male/i.test(v.name)&&!/female/i.test(v.name))||null;u.onstart=()=>{if(u===utt)talk=true};u.onend=u.onerror=()=>{if(u===utt)talk=false};sy.speak(u)}
+function shot(){const s=S[n];$('stage').innerHTML=s.h;$('cap').textContent=s.t;[...$('prog').children].forEach((e,i)=>e.className=i<=n?'on':'');cut=0;speak(s.say||s.t);wait(s.ms)}
+function play(){S=shots();n=0;beat=0;setPause(false);$('tpause').hidden=$('tnext').hidden=false;$('prog').innerHTML='<i></i>'.repeat(S.length);if(!$('show').open)$('show').showModal();try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}clearInterval(mus);mus=setInterval(tick,CH[P[movie.k].ch].ms);shot()}
+function setPause(p){paused=p;$('tpause').textContent=p?'Resume':'Pause'}
+$('play').onclick=$('tre').onclick=play;
+$('tnext').onclick=()=>{if(paused)setPause(false);done()};
+$('tpause').onclick=()=>{setPause(!paused);if(paused){clearTimeout(tm);left=Math.max(300,left-(Date.now()-since));sy?.pause()}else{sy?.resume();wait(left)}$('stage').getAnimations({subtree:true}).forEach(a=>paused?a.pause():a.play())};
+$('tsnd').onclick=()=>{snd=!snd;$('tsnd').textContent=snd?'Sound on':'Sound off';$('tsnd').setAttribute('aria-pressed',snd);if(!snd){sy?.cancel();talk=false}};
+$('tx').onclick=()=>$('show').close();
+$('show').addEventListener('close',()=>{clearTimeout(tm);clearInterval(mus);sy?.cancel();talk=false;$('stage').innerHTML='';$('play').focus({preventScroll:true})});
+sy?.getVoices();
+
+/* ---- Top bar ---- */
+let arm=0;$('restart').onclick=()=>{const b=$('restart');if(!arm){b.textContent='Tap again to clear';arm=setTimeout(()=>{arm=0;b.textContent='Restart'},2500);return}clearTimeout(arm);arm=0;b.textContent='Restart';movie=null;draw();clear();choose('home');save();scrollTo(0,0)};
+const live=/github\.io$/.test(location.hostname),URL_='https://tjones7070.github.io/detective-files/movie-mad-libs.html';
+$('share').hidden=!live;if(!live)$('share').style.display='none';
+$('link').textContent=URL_;$('sms').href='sms:?&body='+encodeURIComponent('Make your own ridiculous movie: '+URL_);
+$('share').onclick=()=>{$('sharebox').showModal();if($('qr').firstChild)return;const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';x.onload=()=>{const q=qrcode(0,'M');q.addData(URL_);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:2})};x.onerror=()=>$('qr').hidden=true;document.head.append(x)};
+$('shx').onclick=()=>$('sharebox').close();
+$('cplink').onclick=async()=>{let m='Copied';try{await navigator.clipboard.writeText(URL_)}catch{m='Couldn’t copy'}$('cplink').textContent=m;setTimeout(()=>$('cplink').textContent='Copy link',1800)};
+function start(d){if(!d?.v){try{d=JSON.parse(localStorage.getItem('cozy-movie'))}catch{}}for(const i in POOL)if(d?.v?.[i])V[i]=d.v[i];choose(P[d?.plot]?d.plot:'home');if(d?.movie&&P[d.movie.k]){movie=d.movie;movie.w=words(movie.k,movie.w);draw()}}
+const hot=window.claude?.hot;hot?.snapshot?.(state);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
